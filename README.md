@@ -1,5 +1,7 @@
 # Kåkkollen mot Yggio
 
+**Länk till appen:** https://ecsmpn.github.io/kakkollen/ (demodata direkt, logga in under Sensorer (Yggio) för live-data)
+
 Prototypen med riktig sensordata från Yggio. Två sätt att ansluta:
 
 | Sätt | När | Inloggning |

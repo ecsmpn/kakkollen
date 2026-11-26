@@ -1385,7 +1385,7 @@ function safeRerender(){ const busy = document.activeElement?.closest('#view inp
   S.log.push({t:new Date(base - 40000).toTimeString().slice(0,8), m:'SUB', p:'yggio/output/v2/kakkollen/#', s:'MQTT ansluten'}); S.log.push({t:new Date(base - 41000).toTimeString().slice(0,8), m:'POST', p:'/auth/local', s:'200 · token'}); })();
 
 // ───────── Live-koppling mot Yggio (backend eller direkt) ─────────
-const LIVE = {mode:null, url:'', token:null, err:null, last:0, every:15000, matched:0, unmatched:[], authPath:'/api/auth/local', nodesPath:'/api/iotnodes'};
+const LIVE = {mode:null, url:'https://staging.yggio.net', token:null, err:null, last:0, every:15000, matched:0, unmatched:[], authPath:'/api/auth/local', nodesPath:'/api/iotnodes'};
 const LMETRICS = [{key:'floodAlarm',unit:'larm',warn:50,crit:100},{key:'flood',unit:'larm',warn:50,crit:100},{key:'moisture',unit:'%',warn:35,crit:60},{key:'relativeHumidity',unit:'% RF',warn:70,crit:85},{key:'humidity',unit:'% RF',warn:70,crit:85},{key:'nightFlow',unit:'l/h',warn:10,crit:20},{key:'fillLevel',unit:'%',warn:70,crit:90},{key:'level',unit:'cm',warn:30,crit:40},{key:'temperature',unit:'°C',warn:24,crit:30}];
 let LMAP = {};
 fetch('mapping.json').then(r => r.ok ? r.json() : {}).then(m => { LMAP = m; }).catch(() => {});
