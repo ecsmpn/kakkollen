@@ -1,0 +1,12 @@
+{
+  "name": "kakkollen-yggio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kåkkollen: backend som hämtar sensordata från Yggio och serverar prototypen",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "mock": "YGGIO_MOCK=1 node server.js"
+  }
+}

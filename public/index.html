@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kåkkollen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dark sidebar (husets "pärm") + arbetsyta; på mobil blir sidomenyn en scrollbar flikrad */
+:root{
+  --bg:#f2f5f4; --surface:#ffffff; --surface-2:#e9eeec; --line:#d5dddb; --fg:#15201d; --muted:#5a6966;
+  --accent:#1d5c7a; --accent-soft:#dbeaf2; --on-accent:#ffffff;
+  --ok:#2c7a4c; --ok-soft:#dff0e5; --warn:#a96400; --warn-soft:#fbeccf; --crit:#bf3a2b; --crit-soft:#f8dfda;
+  --nav-bg:#13262b; --nav-fg:#d9e6e3; --nav-muted:#8ea5a1; --nav-active:#1f3b42;
+  --f-display:"Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1416; --surface:#162024; --surface-2:#1d292e; --line:#2a3a40; --fg:#e3ebe9; --muted:#93a4a1;
+  --accent:#6cb4d8; --accent-soft:#19333f; --on-accent:#08171e;
+  --ok:#5cc489; --ok-soft:#163224; --warn:#e5a540; --warn-soft:#392a12; --crit:#f07261; --crit-soft:#3d1d19;
+  --nav-bg:#0a1113; --nav-fg:#d9e6e3; --nav-muted:#7f9692; --nav-active:#17292e; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0e1416; --surface:#162024; --surface-2:#1d292e; --line:#2a3a40; --fg:#e3ebe9; --muted:#93a4a1;
+  --accent:#6cb4d8; --accent-soft:#19333f; --on-accent:#08171e;
+  --ok:#5cc489; --ok-soft:#163224; --warn:#e5a540; --warn-soft:#392a12; --crit:#f07261; --crit-soft:#3d1d19;
+  --nav-bg:#0a1113; --nav-fg:#d9e6e3; --nav-muted:#7f9692; --nav-active:#17292e; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.75rem;font-weight:700}
+h2{font-size:1.15rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+.nav a:hover{text-decoration:none}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--f-mono);font-size:12px}
+.muted{color:var(--muted)}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.nav{background:var(--nav-bg);color:var(--nav-fg);padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.brand-mark{width:30px;height:30px;flex:none}
+.brand b{font-family:var(--f-display);font-size:1.25rem;letter-spacing:-.01em}
+.brand small{display:block;color:var(--nav-muted);font-size:11px;line-height:1.2}
+.nav nav{display:flex;flex-direction:column;gap:2px}
+.nav a{color:var(--nav-fg);text-decoration:none;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}
+.nav a:hover{background:var(--nav-active)}
+.nav a.on{background:var(--nav-active);box-shadow:inset 3px 0 0 var(--accent)}
+.nav .count{font-size:11px;background:var(--crit);color:#fff;border-radius:99px;padding:0 7px;font-variant-numeric:tabular-nums}
+.sync{margin-top:auto;font-size:12px;color:var(--nav-muted);border-top:1px solid var(--nav-active);padding:12px 6px 0;display:grid;gap:4px}
+.sync .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#46c07c;margin-right:6px;animation:pulse 2s infinite}
+.sync b{color:var(--nav-fg);font-weight:600}
+@keyframes pulse{50%{opacity:.35}}
+.demo-btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:9px 12px;font-weight:600;cursor:pointer;text-align:left}
+
+main{padding-block:28px 120px;padding-left:max(24px, env(safe-area-inset-left,0px));padding-right:max(24px, env(safe-area-inset-right,0px));min-width:0;max-width:1240px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head p{color:var(--muted);margin-top:4px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-side{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.card > h2{margin-bottom:12px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .v{font-family:var(--f-display);font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.crit .v{color:var(--crit)} .kpi.warn .v{color:var(--warn)}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-crit{background:var(--crit-soft);color:var(--crit)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-ok{background:var(--ok-soft);color:var(--ok)}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.sm{padding:4px 9px;font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+select,input[type=text],input[type=number],textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
+td.r,th.r{text-align:right;white-space:nowrap}
+
+.risk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.risk-row:last-child{border-bottom:0}
+.risk-row:hover .rname{color:var(--accent)}
+.score{font-family:var(--f-display);font-weight:700;font-size:1.1rem;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.s-crit{background:var(--crit-soft);color:var(--crit)} .s-warn{background:var(--warn-soft);color:var(--warn)} .s-ok{background:var(--ok-soft);color:var(--ok)}
+.rname{font-weight:600}
+.why{font-size:12px;color:var(--muted)}
+
+.feed{display:flex;flex-direction:column}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ev:last-child{border:0}
+.ev time{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.ev .k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-right:6px}
+.k-sensor{color:var(--accent)} .k-tenant{color:var(--warn)} .k-wo{color:var(--ok)} .k-sys{color:var(--muted)}
+
+.insight{border:1px solid var(--accent);background:var(--accent-soft);border-radius:var(--r);padding:16px 18px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.insight p{max-width:68ch}
+.insight b{color:var(--accent)}
+
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;border-radius:99px}
+
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--surface-2);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.col h3{font-size:13px;display:flex;justify-content:space-between;padding:2px 4px}
+.wo{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:11px;display:grid;gap:7px;font-size:13px}
+.wo.hl{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.wo .t{font-weight:600;line-height:1.3}
+.wo .meta{display:flex;flex-wrap:wrap;gap:5px}
+.wo .who{font-size:12px;color:var(--muted)}
+.wo .acts{display:flex;gap:6px;flex-wrap:wrap}
+
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl{position:relative;padding:0 0 14px}
+.tl::before{content:"";position:absolute;left:-19px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
+.tl.sensor::before{border-color:var(--accent)} .tl.tenant::before{border-color:var(--warn)} .tl.wo::before{border-color:var(--ok);background:var(--ok)} .tl.inst::before{border-color:var(--fg);background:var(--fg)}
+.tl time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.facts div > span{display:block}
+.breakdown{display:grid;gap:10px}
+.bd{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13px}
+
+.json{background:var(--surface-2);border-radius:8px;padding:12px;overflow:auto;max-height:340px;font-family:var(--f-mono);font-size:12px;line-height:1.55;white-space:pre}
+.log{font-family:var(--f-mono);font-size:12px;display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto}
+.log .m{color:var(--ok);font-weight:600}
+
+.ak-card{display:grid;grid-template-columns:64px minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.ak-rank{font-family:var(--f-display);font-weight:700;font-size:2rem;display:grid;place-items:start center;padding-top:16px}
+.ak-crit .ak-rank{background:var(--crit-soft);color:var(--crit)} .ak-warn .ak-rank{background:var(--warn-soft);color:var(--warn)} .ak-ok .ak-rank{background:var(--ok-soft);color:var(--ok)}
+.ak-main{padding:16px 20px}
+.ak-cq{margin-top:12px;border-left:3px solid var(--crit);padding:4px 0 4px 12px}
+.ak-cq p{font-size:15px;max-width:72ch;margin-top:2px}
+.ak-money{display:flex;gap:28px;flex-wrap:wrap;margin-top:12px}
+.ak-money b{display:block;font-family:var(--f-display);font-size:1.3rem}
+.ak-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.ak-row:last-child{border-bottom:0}
+@media (max-width:860px){ .ak-row{grid-template-columns:auto minmax(0,1fr)} .ak-row > div:last-child{grid-column:2} .ak-card{grid-template-columns:44px minmax(0,1fr)} .ak-rank{font-size:1.4rem} }
+/* Hyresgästapp */
+.tenant-wrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+.phone{width:320px;max-width:100%;border-radius:38px;padding:12px;background:#0d1517;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.screen{background:var(--bg);border-radius:28px;height:620px;overflow:hidden;display:flex;flex-direction:column}
+.screen-top{padding:16px 18px 10px;display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.screen-body{flex:1;overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.screen-tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--surface)}
+.screen-tabs button{border:0;background:none;padding:12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.screen-tabs button.on{color:var(--accent)}
+.app-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.big-btn{width:100%;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);padding:16px;font-weight:600;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:12px;justify-content:center}
+.issues{display:flex;flex-wrap:wrap;gap:8px}
+.issues button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;cursor:pointer;font-size:13px}
+.issues button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.viewfinder{position:relative;aspect-ratio:1;max-width:100%;border-radius:18px;background:#0b1214;display:grid;place-items:center;overflow:hidden}
+.viewfinder svg{width:58%}
+.viewfinder::after{content:"";position:absolute;left:12%;right:12%;height:2px;background:#4fd08a;box-shadow:0 0 12px #4fd08a;animation:scan 1.1s ease-in-out infinite alternate}
+@keyframes scan{from{top:18%}to{top:82%}}
+.steps-mini{display:grid;gap:6px;font-size:12px}
+.steps-mini div{display:flex;gap:8px;align-items:center}
+.steps-mini i{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.steps-mini .done i{background:var(--ok)}
+
+/* Plan & budget */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+svg text{fill:var(--muted);font-family:var(--f-body);font-size:11px}
+.svgwrap{overflow-x:auto}
+
+/* Guide */
+.guide{position:fixed;right:max(18px, calc(env(safe-area-inset-right,0px) + 18px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:360px;max-width:calc(100vw - 36px);background:var(--surface);border:1px solid var(--accent);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.2);padding:16px 18px;z-index:55;display:grid;gap:10px}
+.guide .dots{display:flex;gap:5px}
+.guide .dots i{height:4px;flex:1;border-radius:2px;background:var(--line)}
+.guide .dots i.on{background:var(--accent)}
+.guide .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+
+.modal-bg{position:fixed;inset:0;background:rgba(5,12,14,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:var(--surface);border-radius:14px;padding:22px;width:480px;max-width:100%;display:grid;gap:14px;max-height:90vh;overflow:auto}
+.field{display:grid;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;z-index:60;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.photo-prev{max-height:120px;border-radius:8px}
+
+@media (max-width:1100px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} .g3{grid-template-columns:1fr 1fr} }
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .nav{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;padding:10px max(16px, env(safe-area-inset-right,0px)) 10px max(16px, env(safe-area-inset-left,0px));gap:12px;z-index:30;overflow-x:auto}
+  .nav nav{flex-direction:row}
+  .brand small,.sync{display:none}
+  .demo-btn{white-space:nowrap}
+  main{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:20px 160px}
+  .g2,.g3,.g-side,.tenant-wrap{grid-template-columns:1fr}
+  .kpis,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi .v{font-size:1.5rem}
+  .facts{grid-template-columns:1fr}
+  .phone{margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <aside class="nav">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10v12H4z" fill="#2b7fa6"/><path d="M11 27v-7h10v7" fill="#13262b"/><circle cx="16" cy="14" r="3" fill="#7fe0a8"/></svg>
+      <div><b>Kåkkollen</b><small>SML Fastigheter · demo</small></div>
+    </div>
+    <nav id="navlinks"></nav>
+    <button class="demo-btn" data-act="guideStart">▶ Kör demoscenario</button>
+    <div class="sync" id="sync"></div>
+  </aside>
+  <main id="view"></main>
+</div>
+<div id="guide"></div>
+<div id="modal"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+// ───────────────────────── Data (fejkad) ─────────────────────────
+const TODAY = '2026-11-26', YEAR = 2026;
+const fmt = new Intl.NumberFormat('sv-SE');
+const kr = n => fmt.format(Math.round(n)) + ' kr';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(8);
+function series(n, f){ return Array.from({length:n}, (_, i) => Math.round(f(i) * 10) / 10); }
+
+const PROPS = [
+  {id:'P1', name:'Storgatan 12', year:1972, apts:18},
+  {id:'P2', name:'Ekvägen 4', year:1984, apts:12},
+  {id:'P3', name:'Ringvägen 7', year:1965, apts:8},
+];
+const CATS = ['VVS','Avlopp','Klimatskal','Ventilation','El'];
+const CAT_COL = {VVS:'#2b7fa6', Avlopp:'#7a5bb5', Klimatskal:'#c2772a', Ventilation:'#2f9a8a', El:'#c4a32a'};
+const ENT = {VVS:'VVS-Partner Syd AB', Avlopp:'VVS-Partner Syd AB', Klimatskal:'Bygg & Fasad AB', Ventilation:'Ventkontroll AB', El:'Elteamet AB'};
+
+// Statistik: verklig livslängd från egen historik vs mall
+const TYPES = {
+  'Tvättställsblandare FM-200': {mall:15, verklig:11, n:9},
+  'Diskmaskinsanslutning': {mall:15, verklig:13, n:6},
+  'Avloppsstam': {mall:50, verklig:48, n:3},
+  'Krypgrund': {mall:60, verklig:60, n:2},
+  'Servisledning vatten': {mall:50, verklig:50, n:3},
+  'Tätskikt våtrum': {mall:25, verklig:22, n:7},
+  'Tak (papp)': {mall:30, verklig:30, n:3},
+  'FTX-aggregat': {mall:20, verklig:21, n:2},
+  'Elcentral': {mall:40, verklig:40, n:3},
+  'Hiss': {mall:25, verklig:25, n:1},
+  'Varmvattenberedare': {mall:18, verklig:16, n:4},
+  'Fasadmålning': {mall:12, verklig:12, n:3},
+  'Fönster': {mall:40, verklig:40, n:3},
+};
+
+const S = {
+  comps: [
+    {id:'C1', name:'Tvättställsblandare', type:'Tvättställsblandare FM-200', cat:'VVS', prop:'P1', place:'Lgh 1102 · badrum', inst:2015, cost:3200, fabrikat:'Blandarfabriken FM-200', ent:'VVS-Partner Syd AB', garanti:2020, nodes:['n1'], qr:'KK-1102-BAD-01'},
+    {id:'C2', name:'Avloppsstam B', type:'Avloppsstam', cat:'Avlopp', prop:'P2', place:'Trapphus B, lgh 1201–1206', inst:1984, cost:850000, fabrikat:'Gjutjärn', ent:'—', garanti:null, nodes:['n5']},
+    {id:'C3', name:'Krypgrund', type:'Krypgrund', cat:'Klimatskal', prop:'P3', place:'Hela huset', inst:1965, cost:45000, fabrikat:'Avfuktare saknas', ent:'—', garanti:null, nodes:['n6']},
+    {id:'C4', name:'Servisledning vatten', type:'Servisledning vatten', cat:'VVS', prop:'P1', place:'Undercentral', inst:1972, cost:120000, fabrikat:'Galvaniserat stål', ent:'—', garanti:null, nodes:['n4']},
+    {id:'C5', name:'Diskmaskinsanslutning', type:'Diskmaskinsanslutning', cat:'VVS', prop:'P1', place:'Lgh 1305 · kök', inst:2019, cost:2400, fabrikat:'Vattenstopp VS-2', ent:'VVS-Partner Syd AB', garanti:2024, nodes:['n2']},
+    {id:'C6', name:'Tak', type:'Tak (papp)', cat:'Klimatskal', prop:'P2', place:'Yttertak', inst:2001, cost:420000, fabrikat:'Takpapp SBS', ent:'Bygg & Fasad AB', garanti:2011, nodes:[]},
+    {id:'C7', name:'FTX-aggregat', type:'FTX-aggregat', cat:'Ventilation', prop:'P2', place:'Fläktrum vind', inst:2009, cost:160000, fabrikat:'FTX 400', ent:'Ventkontroll AB', garanti:2014, nodes:['n7']},
+    {id:'C8', name:'Elcentral', type:'Elcentral', cat:'El', prop:'P3', place:'Källare', inst:1990, cost:95000, fabrikat:'—', ent:'—', garanti:null, nodes:[]},
+    {id:'C9', name:'Tvättställsblandare', type:'Tvättställsblandare FM-200', cat:'VVS', prop:'P1', place:'Lgh 1104 · badrum', inst:2014, cost:3200, fabrikat:'Blandarfabriken FM-200', ent:'VVS-Partner Syd AB', garanti:2019, nodes:[]},
+    {id:'C10', name:'Tvättställsblandare', type:'Tvättställsblandare FM-200', cat:'VVS', prop:'P1', place:'Lgh 1201 · badrum', inst:2015, cost:3200, fabrikat:'Blandarfabriken FM-200', ent:'VVS-Partner Syd AB', garanti:2020, nodes:[]},
+    {id:'C11', name:'Tvättställsblandare', type:'Tvättställsblandare FM-200', cat:'VVS', prop:'P2', place:'Lgh 1202 · badrum', inst:2015, cost:3200, fabrikat:'Blandarfabriken FM-200', ent:'VVS-Partner Syd AB', garanti:2020, nodes:[]},
+    {id:'C12', name:'Tvättställsblandare', type:'Tvättställsblandare FM-200', cat:'VVS', prop:'P2', place:'Lgh 1204 · badrum', inst:2016, cost:3200, fabrikat:'Blandarfabriken FM-200', ent:'VVS-Partner Syd AB', garanti:2021, nodes:[]},
+    {id:'C13', name:'Tätskikt badrum', type:'Tätskikt våtrum', cat:'VVS', prop:'P2', place:'Lgh 1203 · badrum', inst:1998, cost:85000, fabrikat:'Plastmatta', ent:'—', garanti:null, nodes:['n3']},
+    {id:'C14', name:'Hiss', type:'Hiss', cat:'El', prop:'P1', place:'Trapphus A', inst:2003, cost:380000, fabrikat:'—', ent:'Elteamet AB', garanti:2005, nodes:[]},
+    {id:'C15', name:'Varmvattenberedare', type:'Varmvattenberedare', cat:'VVS', prop:'P3', place:'Källare', inst:2011, cost:65000, fabrikat:'VVB 500 l', ent:'VVS-Partner Syd AB', garanti:2016, nodes:['n8']},
+    {id:'C16', name:'Fasadmålning', type:'Fasadmålning', cat:'Klimatskal', prop:'P2', place:'Fasad', inst:2017, cost:210000, fabrikat:'Silikatfärg', ent:'Bygg & Fasad AB', garanti:2019, nodes:[]},
+    {id:'C17', name:'Fönster', type:'Fönster', cat:'Klimatskal', prop:'P1', place:'Samtliga lgh', inst:1990, cost:640000, fabrikat:'2-glas trä', ent:'—', garanti:null, nodes:[]},
+    {id:'C18', name:'Tvättställsblandare', type:'Tvättställsblandare FM-200', cat:'VVS', prop:'P3', place:'Lgh 1002 · badrum', inst:2016, cost:3200, fabrikat:'Blandarfabriken FM-200', ent:'VVS-Partner Syd AB', garanti:2021, nodes:[]},
+  ],
+  // Yggio iotnodes (fejkade) – formen följer Yggios iotnode-objekt
+  nodes: [
+    {_id:'64f1a0c2e1b7a3001f2a1101', key:'n1', name:'Fukt – tvättställ 1102', deviceModelName:'moisture-strip', devEui:'70B3D52C00011102', metric:'moisture', unit:'%', warn:35, crit:60, hist:series(30,i=> i<12 ? 9+R()*2 : 9 + (i-12)*1.25 + R()*2.5), batteryLevel:92, rssi:-97, contextMap:{fastighet:'Storgatan 12', lgh:'1102', komponent:'C1'}},
+    {_id:'64f1a0c2e1b7a3001f2a1305', key:'n2', name:'Läcka – diskmaskin 1305', deviceModelName:'leak-strip', devEui:'70B3D52C00011305', metric:'moisture', unit:'%', warn:35, crit:60, hist:series(30,()=>6+R()*3), batteryLevel:88, rssi:-102, contextMap:{fastighet:'Storgatan 12', lgh:'1305', komponent:'C5'}},
+    {_id:'64f1a0c2e1b7a3001f2a1203', key:'n3', name:'Luftfukt – badrum 1203', deviceModelName:'comfort-sensor', devEui:'70B3D52C00011203', metric:'humidity', unit:'% RF', warn:70, crit:85, hist:series(30,i=>60+R()*12+(i>20?4:0)), batteryLevel:76, rssi:-99, contextMap:{fastighet:'Ekvägen 4', lgh:'1203', komponent:'C13'}},
+    {_id:'64f1a0c2e1b7a3001f2a0004', key:'n4', name:'Nattflöde – vattenmätare', deviceModelName:'water-meter-mbus', devEui:'70B3D52C00010004', metric:'nightFlow', unit:'l/h', warn:10, crit:20, hist:series(30,i=> i<18 ? 2.5+R()*1.2 : 5+R()*1.6), batteryLevel:100, rssi:-88, contextMap:{fastighet:'Storgatan 12', komponent:'C4'}},
+    {_id:'64f1a0c2e1b7a3001f2a0205', key:'n5', name:'Nivå – avloppsbrunn', deviceModelName:'level-sensor', devEui:'70B3D52C00010205', metric:'level', unit:'cm', warn:30, crit:40, hist:series(30,i=>24+i*0.33+R()*1.5), batteryLevel:64, rssi:-106, contextMap:{fastighet:'Ekvägen 4', komponent:'C2'}},
+    {_id:'64f1a0c2e1b7a3001f2a0306', key:'n6', name:'Luftfukt – krypgrund', deviceModelName:'comfort-sensor', devEui:'70B3D52C00010306', metric:'humidity', unit:'% RF', warn:75, crit:90, hist:series(30,()=>81+R()*4), batteryLevel:81, rssi:-104, contextMap:{fastighet:'Ringvägen 7', komponent:'C3'}},
+    {_id:'64f1a0c2e1b7a3001f2a0207', key:'n7', name:'Tilluftstemp – FTX', deviceModelName:'temp-probe', devEui:'70B3D52C00010207', metric:'temperature', unit:'°C', warn:24, crit:30, hist:series(30,()=>18+R()*1.2), batteryLevel:97, rssi:-91, contextMap:{fastighet:'Ekvägen 4', komponent:'C7'}},
+    {_id:'64f1a0c2e1b7a3001f2a0308', key:'n8', name:'VV-temp – beredare', deviceModelName:'temp-probe', devEui:'70B3D52C00010308', metric:'temperature', unit:'°C', warn:70, crit:80, hist:series(30,()=>58+R()*2), batteryLevel:90, rssi:-95, contextMap:{fastighet:'Ringvägen 7', komponent:'C15'}},
+  ],
+  reports: [
+    {id:'K-1031', comp:'C2', apt:'1201', issue:'Långsamt avlopp', text:'Handfatet töms långsamt sedan förra veckan.', date:'2026-11-18', status:'Arbetsorder skapad', wo:'AO-2041'},
+    {id:'K-1036', comp:'C2', apt:'1203', issue:'Luktar avlopp', text:'Luktar från golvbrunnen.', date:'2026-11-22', status:'Arbetsorder skapad', wo:'AO-2041'},
+    {id:'K-1022', comp:'C11', apt:'1202', issue:'Droppar', text:'Kranen droppar lite.', date:'2026-10-02', status:'Åtgärdat', wo:'AO-2033'},
+  ],
+  wos: [
+    {id:'AO-2041', title:'Spolning och filmning avloppsstam B', comp:'C2', source:'Mönster', kind:'planerat', status:'Tilldelad', created:'2026-11-22', resp:6},
+    {id:'AO-2043', title:'Kontrollera fukt i krypgrund, offert avfuktare', comp:'C3', source:'Sensor', kind:'planerat', status:'Ny', created:'2026-11-24'},
+    {id:'AO-2039', title:'Felsök förhöjt nattflöde', comp:'C4', source:'Sensor', kind:'planerat', status:'Pågår', created:'2026-11-15', resp:20},
+    {id:'AO-2040', title:'OVK Ekvägen 4', comp:'C7', source:'Plan', kind:'planerat', status:'Tilldelad', created:'2026-11-10', resp:30},
+    // Utförda 2026 (statistik)
+    {id:'AO-2033', title:'Byte packning tvättställsblandare', comp:'C11', source:'Hyresgäst', kind:'akut', status:'Klar', created:'2026-10-02', done:'2026-10-03', cost:1400, resp:22, doc:true, exec:'ent'},
+    {id:'AO-2001', title:'Vattenskada lgh 1308, rivning och torkning', comp:'C4', source:'Hyresgäst', kind:'akut', status:'Klar', created:'2026-03-04', done:'2026-04-20', cost:186000, resp:3, doc:false, exec:'ent'},
+    {id:'AO-2004', title:'Avloppsstopp källare', comp:'C2', source:'Hyresgäst', kind:'akut', status:'Klar', created:'2026-02-11', done:'2026-02-11', cost:24500, resp:5, doc:true, exec:'ent'},
+    {id:'AO-2012', title:'Läcka diskmaskin lgh 1305', comp:'C5', source:'Hyresgäst', kind:'akut', status:'Klar', created:'2026-05-08', done:'2026-05-30', cost:41000, resp:9, doc:true, exec:'ent'},
+    {id:'AO-2021', title:'Läckande blandare och golvskada lgh 1206', comp:'C11', source:'Hyresgäst', kind:'akut', status:'Klar', created:'2026-08-14', done:'2026-08-29', cost:28000, resp:26, doc:false, exec:'ent'},
+    {id:'AO-2015', title:'Takläcka vid ventilationshuv', comp:'C6', source:'Hyresgäst', kind:'akut', status:'Klar', created:'2026-06-02', done:'2026-06-04', cost:19000, resp:30, doc:true, exec:'egen'},
+    {id:'AO-2018', title:'Jordfelsbrytare löser ut', comp:'C8', source:'Hyresgäst', kind:'akut', status:'Klar', created:'2026-07-09', done:'2026-07-09', cost:8500, resp:4, doc:true, exec:'ent'},
+    {id:'AO-2006', title:'Stamspolning Storgatan 12', comp:'C4', source:'Plan', kind:'planerat', status:'Klar', created:'2026-03-01', done:'2026-03-18', cost:46000, resp:48, doc:true, exec:'ent'},
+    {id:'AO-2009', title:'OVK Storgatan 12', comp:'C7', source:'Plan', kind:'planerat', status:'Klar', created:'2026-04-01', done:'2026-04-12', cost:32000, resp:40, doc:true, exec:'ent'},
+    {id:'AO-2024', title:'Filterbyte FTX', comp:'C7', source:'Plan', kind:'planerat', status:'Klar', created:'2026-09-01', done:'2026-09-03', cost:6500, resp:20, doc:true, exec:'ent'},
+    {id:'AO-2027', title:'Rensning hängrännor', comp:'C16', source:'Plan', kind:'planerat', status:'Klar', created:'2026-10-05', done:'2026-10-06', cost:12000, resp:24, doc:true, exec:'egen'},
+    {id:'AO-2029', title:'Elrevision', comp:'C8', source:'Plan', kind:'planerat', status:'Klar', created:'2026-10-12', done:'2026-10-20', cost:9000, resp:72, doc:true, exec:'ent'},
+  ],
+  // Besiktningsprotokoll – alla samlas här, anmärkningar blir arbetsordrar
+  insp: [
+    {id:'B-311', type:'Takbesiktning', prop:'P2', comp:'C6', by:'Bygg & Fasad AB', date:'2025-03-12', next:'2027-03-15', interval:'2 år', file:'takbesiktning_ekvagen4_2025.pdf', notes:[
+      {t:'Mossa och skräp i hängrännor och ränndalar', sev:'B', wo:null},
+      {t:'Tätning vid ventilationshuv sliten', sev:'B', wo:'AO-2015'},
+      {t:'Papp åldrad, planera omläggning inom 5 år', sev:'C', wo:null}]},
+    {id:'B-298', type:'OVK', prop:'P2', comp:'C7', by:'Ventkontroll AB', date:'2026-04-12', next:'2029-04-12', interval:'3 år', file:'ovk_ekvagen4_2026.pdf', result:'Godkänd', notes:[{t:'Byt filter FTX', sev:'B', wo:'AO-2024'}]},
+    {id:'B-305', type:'Elrevision', prop:'P3', comp:'C8', by:'Elteamet AB', date:'2026-10-20', next:'2029-10-20', interval:'3 år', file:'elrevision_ringvagen7.pdf', notes:[
+      {t:'Jordfelsbrytare saknas i tvättstuga', sev:'A', wo:null, cq:{text:'Risk för elolycka med personskada i tvättstugan. Ägaren bär ansvaret vid en olycka, och försäkringen kan sättas ned.', kind:'Person', lo:0, hi:0, fix:4500, dl:'Omgående, lagkrav'}},
+      {t:'Märkning i centralen ofullständig', sev:'C', wo:null}]},
+    {id:'B-301', type:'Hissbesiktning', prop:'P1', comp:'C14', by:'Ackrediterat kontrollorgan', date:'2026-06-03', next:'2027-06-03', interval:'1 år', file:'hiss_storgatan12_2026.pdf', result:'Godkänd utan anmärkning', notes:[]},
+    {id:'B-276', type:'Energideklaration', prop:'P1', comp:null, by:'Energiexpert AB', date:'2019-05-20', next:'2029-05-20', interval:'10 år', file:'energidekl_storgatan12.pdf', notes:[{t:'Åtgärdsförslag: tilläggsisolera vind', sev:'C', wo:null}]},
+    {id:'B-288', type:'Radonmätning', prop:'P3', comp:null, by:'Egen personal', date:'2024-02-28', next:'—', interval:'vid åtgärd', file:'radon_ringvagen7.pdf', result:'85 Bq/m³ (under 200)', notes:[]},
+    {id:'B-262', type:'Fuktinventering krypgrund', prop:'P3', comp:'C3', by:'Egen personal', date:'2026-09-02', next:'2027-09-02', interval:'1 år', file:'fukt_krypgrund_ringvagen7.pdf', notes:[{t:'Hög RF, påväxt på blindbotten', sev:'B', wo:'AO-2043'}]},
+  ],
+  // Drönarskanningar: LiDAR av fasad/tak enligt avtal + rördrönare i stammar
+  scans: [
+    {id:'D-14', kind:'facade', title:'Fasad och tak (LiDAR)', prop:'P2', comp:'C6', date:'2026-05-14', prev:'2024-05-20', next:'2028-05', interval:'vartannat år', avtal:'Drönarinspektion Syd AB', meta:'38 milj. punkter · 4 mm upplösning · 22 min flygtid', findings:[
+      {t:'Mossa och vattensamling i ränndal norr', sev:'B', x:250, y:62, d:'Yta +2,1 m² sedan 2024', comp:'C6', wo:null},
+      {t:'Pappskarv har lyft vid ventilationshuv', sev:'B', x:330, y:48, d:'Lyft 6 mm, ny sedan 2024', comp:'C6', wo:null},
+      {t:'Spricka i puts under fönster plan 3', sev:'C', x:140, y:132, d:'Längd 0,9 m, +0,3 m sedan 2024', comp:'C16', wo:null},
+      {t:'Sättning i balkongplatta, lgh 1204', sev:'A', cq:{text:'Balkongen kan ge vika eller tappa betongbitar mot gården. Risk för personskada. Spärra av balkongen och gården under tills den är utredd.', kind:'Person', lo:250000, hi:600000, fix:25000, dl:'Avspärrning idag, utredning inom 1 vecka'}, x:398, y:178, d:'Lutning 11 mm/m, +4 mm sedan 2024', comp:'C16', wo:null},
+    ]},
+    {id:'D-15', kind:'facade', title:'Fasad och tak (LiDAR)', prop:'P1', comp:'C17', date:'2025-09-03', prev:null, next:'2027-09', interval:'vartannat år', avtal:'Drönarinspektion Syd AB', meta:'Första skanning, nollmätning · 51 milj. punkter', findings:[
+      {t:'Fönsterbleck saknas, gavel väst', sev:'B', x:70, y:150, d:'Nollmätning', comp:'C17', wo:null},
+    ]},
+    {id:'D-16', kind:'pipe', title:'Avloppsstam B (rördrönare)', prop:'P2', comp:'C2', date:'2026-11-25', prev:null, next:'2029-11', interval:'vart tredje år', avtal:'VVS-Partner Syd AB', meta:'Gjutjärn Ø100 · 14,5 m skannat · 3D-modell av rörvägg', findings:[
+      {t:'Beläggning minskar tvärsnitt 35 %', sev:'A', m:3.2, d:'Trolig orsak till långsamt avlopp i 1201', comp:'C2', wo:null},
+      {t:'Längsgående spricka 40 cm', sev:'B', m:7.8, d:'Godstjocklek 2,1 mm (nytt 4,5 mm)', comp:'C2', wo:null},
+      {t:'Korrosion i skarv vid grenrör plan 3', sev:'C', m:11.4, d:'Ytlig', comp:'C2', wo:null},
+    ]},
+  ],
+  // Samordningsförslag: åtgärder på samma plats som kan göras vid ett tillfälle
+  coord: [
+    {id:'S1', prop:'P2', title:'Taket på Ekvägen 4, ett tillfälle med en skylift', when:'v. 12, mars 2027', items:['Takbesiktning (förfaller 15 mars)', 'Mätning med drönar-LiDAR: jämför med skanning maj 2026', 'Takrengöring och mossborttagning', 'Rensning hängrännor och ränndalar (anmärkning B-311)', 'Kontroll tätning ventilationshuvar'], separate:38500, combined:24000, done:false},
+    {id:'S2', prop:'P1', title:'Blandarbyte FM-200 och kontroll av vattenstopp', when:'Q1 2027', items:['Byte av 6 tvättställsblandare FM-200', 'Kontroll av diskmaskinsanslutningar i samma lgh', 'Montering av fuktsensorer under tvättställ'], separate:31000, combined:22500, done:false},
+    {id:'S3', prop:'P3', title:'Elarbeten Ringvägen 7', when:'jan 2027', items:['Jordfelsbrytare tvättstuga (anmärkning A, B-305)', 'Märkning elcentral (anmärkning C)', 'Ström till avfuktare i krypgrund'], separate:21000, combined:14500, done:false},
+  ],
+  drift: {VVS:'ent', Avlopp:'ent', Klimatskal:'egen', Ventilation:'ent', El:'ent'},
+  events: [
+    {t:'08:12', kind:'sensor', text:'Fukt under tvättställ 1102 har stigit i 18 dagar', comp:'C1'},
+    {t:'07:55', kind:'sys', text:'Nattlig synk från Yggio: 8 noder, 0 fel'},
+    {t:'igår', kind:'sensor', text:'Rördrönare har skannat stam B: beläggning minskar tvärsnittet 35 %', comp:'C2'},
+    {t:'igår', kind:'wo', text:'AO-2043 skapad från sensorlarm (krypgrund)', comp:'C3'},
+    {t:'22 nov', kind:'tenant', text:'Lgh 1203 rapporterar avloppslukt. Mönster med 1201, stam B', comp:'C2'},
+    {t:'22 nov', kind:'wo', text:'AO-2041 skickad till VVS-Partner Syd AB', comp:'C2'},
+  ],
+  log: [],
+  bulkPlanned: false,
+  seq: {k:1043, ao:2044},
+  lastSync: new Date(),
+};
+const OWN = 'Fastighetsskötare (egen personal)';
+S.wos.forEach(w => { if (!w.assignee) w.assignee = w.exec === 'egen' ? OWN : (w.exec === 'ent' ? ENT[cat(w)] : who(cat(w))); if(!w.exec) w.exec = S.drift[cat(w)]; });
+
+// ───────────────────────── Logik ─────────────────────────
+function comp(id){ return S.comps.find(c => c.id === id); }
+function node(k){ return S.nodes.find(n => n.key === k); }
+function prop(id){ return PROPS.find(p => p.id === id); }
+function cat(w){ return w.cat || comp(w.comp).cat; }
+function who(c){ return S.drift[c] === 'egen' ? OWN : ENT[c]; }
+function last(n){ return n.hist[n.hist.length - 1]; }
+function life(c){ const t = TYPES[c.type]; return t ? t.verklig : 30; }
+function nodeScore(n){ const v = last(n), v14 = n.hist[n.hist.length - 15]; return Math.min(35, Math.max(0, v / n.crit - .5) * 50 + Math.max(0, (v - v14) / n.crit) * 60); }
+function openReports(c){ return S.reports.filter(r => r.comp === c.id && r.status !== 'Åtgärdat'); }
+function risk(c){
+  const age = YEAR - c.inst, l = life(c);
+  const a = Math.min(1.2, age / l) * 45;
+  const s = c.nodes.reduce((m, k) => Math.max(m, nodeScore(node(k))), 0);
+  const r = Math.min(30, openReports(c).length * 12);
+  return {total: Math.min(100, Math.round(a + s + r)), a: Math.round(a), s: Math.round(s), r, age, l};
+}
+function level(score){ return score >= 70 ? 'crit' : score >= 50 ? 'warn' : 'ok'; }
+const LEVEL_TXT = {crit:'Åtgärda', warn:'Bevaka', ok:'OK'};
+function pill(score){ const l = level(score); return `<span class="pill p-${l}">${LEVEL_TXT[l]}</span>`; }
+function nodeLevel(n){ const v = last(n); return v >= n.crit ? 'crit' : v >= n.warn ? 'warn' : 'ok'; }
+function dShort(d){ if (!/^\d{4}-/.test(d)) return d; const m = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec']; const [y,mo,da] = d.split('-'); return `${+da} ${m[+mo-1]}`; }
+function nowT(){ const d = new Date(); return d.toTimeString().slice(0,5); }
+function addEvent(kind, text, c){ S.events.unshift({t: nowT(), kind, text, comp: c}); }
+
+function createWO({title, comp: cid, source, kind}){
+  const c = comp(cid);
+  const w = {id:'AO-' + (S.seq.ao++), title, comp: cid, source, kind, status:'Tilldelad', created: TODAY, exec: S.drift[c.cat], assignee: who(c.cat), resp: null};
+  S.wos.unshift(w);
+  addEvent('wo', `${w.id} skickad till ${w.assignee}`, cid);
+  return w;
+}
+
+function submitReport(issue, text, photo){
+  const c = comp('C1');
+  const before = risk(c).total;
+  const r = {id:'K-' + (S.seq.k++), comp:'C1', apt:'1102', issue, text, photo, date: TODAY, status:'Mottaget'};
+  S.reports.unshift(r);
+  addEvent('tenant', `Lgh 1102 rapporterar "${issue}" via QR (${c.qr})`, 'C1');
+  const after = risk(c).total;
+  addEvent('sys', `Riskpoäng tvättställsblandare 1102: ${before} → ${after}`, 'C1');
+  let w = S.wos.find(x => x.comp === 'C1' && x.status !== 'Klar');
+  if (!w && level(after) === 'crit') {
+    w = createWO({title:'Byt tvättställsblandare innan läckage (fukttrend + rapport)', comp:'C1', source:'Sensor + hyresgäst', kind:'planerat'});
+  }
+  if (w) { r.status = 'Arbetsorder skapad'; r.wo = w.id; }
+  return r;
+}
+
+function completeWO(id, {material, cost, comment, photo}){
+  const w = S.wos.find(x => x.id === id);
+  w.status = 'Klar'; w.done = TODAY; w.cost = cost; w.doc = !!(material && (photo || comment)); w.docData = {material, comment, photo};
+  if (w.resp == null) w.resp = w.exec === 'egen' ? 18 : 9;
+  const c = comp(w.comp);
+  if (material && /blandare/i.test(c.name)) {
+    c.inst = YEAR; c.fabrikat = material; c.type = material.includes('FM-200') ? c.type : 'Tvättställsblandare (ny modell)'; c.garanti = YEAR + 5;
+    if (!TYPES[c.type]) TYPES[c.type] = {mall:15, verklig:15, n:0};
+  }
+  c.nodes.forEach(k => { const n = node(k); for (let i = 0; i < 3; i++) { n.hist.shift(); n.hist.push(Math.round((8 + Math.random()*2)*10)/10); } });
+  S.reports.filter(r => r.wo === id).forEach(r => { r.status = 'Åtgärdat'; r.thanks = true; });
+  addEvent('wo', `${w.id} klar och dokumenterad av ${w.assignee}${cost ? ' · ' + kr(cost) : ''}`, w.comp);
+  addEvent('tenant', 'Hyresgästen i lgh 1102 fick återkoppling: "Tack! Din rapport ledde till ett åtgärdat fel."', w.comp);
+}
+
+// ───────────────────────── Små grafer ─────────────────────────
+function spark(n, w = 120, h = 32){
+  const v = n.hist, max = Math.max(n.crit * 1.05, ...v), min = Math.min(0, ...v);
+  const x = i => (i / (v.length - 1)) * (w - 4) + 2, y = val => h - 3 - ((val - min) / (max - min)) * (h - 6);
+  const pts = v.map((val, i) => `${x(i).toFixed(1)},${y(val).toFixed(1)}`).join(' ');
+  const col = `var(--${nodeLevel(n) === 'ok' ? 'accent' : nodeLevel(n)})`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+    <line x1="2" x2="${w-2}" y1="${y(n.crit)}" y2="${y(n.crit)}" stroke="var(--crit)" stroke-dasharray="3 3" stroke-width="1" opacity=".6"/>
+    <polygon points="2,${h-3} ${pts} ${w-2},${h-3}" fill="${col}" opacity=".12"/>
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="${x(v.length-1)}" cy="${y(v[v.length-1])}" r="2.8" fill="${col}"/></svg>`;
+}
+function bigChart(n){
+  const w = 620, h = 220, pl = 40, pr = 12, pt = 12, pb = 26, v = n.hist;
+  const max = Math.ceil(Math.max(n.crit * 1.1, ...v)), min = 0;
+  const x = i => pl + (i / (v.length - 1)) * (w - pl - pr), y = val => pt + (1 - (val - min) / (max - min)) * (h - pt - pb);
+  const pts = v.map((val, i) => `${x(i).toFixed(1)},${y(val).toFixed(1)}`).join(' ');
+  let grid = '';
+  for (let k = 0; k <= 4; k++) { const val = min + (max - min) * k / 4; grid += `<line x1="${pl}" x2="${w-pr}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(val)+4}" text-anchor="end">${Math.round(val)}</text>`; }
+  const days = [0, 7, 14, 21, 29].map(i => `<text x="${x(i)}" y="${h-6}" text-anchor="middle">${i === 29 ? 'idag' : '−' + (29 - i) + ' d'}</text>`).join('');
+  const col = `var(--${nodeLevel(n) === 'ok' ? 'accent' : nodeLevel(n)})`;
+  return `<div class="svgwrap"><svg viewBox="0 0 ${w} ${h}" width="100%" style="min-width:420px" role="img" aria-label="${esc(n.name)} senaste 30 dagar">
+    ${grid}
+    <line x1="${pl}" x2="${w-pr}" y1="${y(n.warn)}" y2="${y(n.warn)}" stroke="var(--warn)" stroke-dasharray="4 4"/>
+    <text x="${w-pr}" y="${y(n.warn)-4}" text-anchor="end" style="fill:var(--warn)">bevaka ${n.warn}</text>
+    <line x1="${pl}" x2="${w-pr}" y1="${y(n.crit)}" y2="${y(n.crit)}" stroke="var(--crit)" stroke-dasharray="4 4"/>
+    <text x="${w-pr}" y="${y(n.crit)-4}" text-anchor="end" style="fill:var(--crit)">larm ${n.crit}</text>
+    <polygon points="${pl},${y(0)} ${pts} ${w-pr},${y(0)}" fill="${col}" opacity=".12"/>
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="${x(v.length-1)}" cy="${y(v[v.length-1])}" r="4" fill="${col}"/>
+    ${days}</svg></div>`;
+}
+function qrSvg(){
+  const r = rng(1102), N = 21; let s = '';
+  const finder = (ox, oy) => `<rect x="${ox}" y="${oy}" width="7" height="7" fill="#fff"/><rect x="${ox+1}" y="${oy+1}" width="5" height="5" fill="#0b1214"/><rect x="${ox+2}" y="${oy+2}" width="3" height="3" fill="#fff"/>`;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const inF = (i < 8 && j < 8) || (i < 8 && j > 12) || (i > 12 && j < 8); if (!inF && r() > .5) s += `<rect x="${i}" y="${j}" width="1" height="1" fill="#fff"/>`; }
+  return `<svg viewBox="-1 -1 23 23" aria-hidden="true">${s}${finder(0,0)}${finder(14,0)}${finder(0,14)}</svg>`;
+}
+
+// ───────────────────────── Vyer ─────────────────────────
+const NAV = [
+  ['akut','Akut'], ['oversikt','Översikt'], ['komponenter','Komponenter'], ['arbetsorder','Arbetsordrar'], ['yggio','Sensorer (Yggio)'],
+  ['besiktningar','Besiktningar & samordning'], ['skanningar','Regelbunden inspektion'], ['hyresgast','Hyresgästappen'], ['budget','Statistik & budget'], ['budgetarbete','Budgetarbete'], ['driftform','Driftform'], ['leverantorer','Leverantörer & tjänster'],
+];
+
+function coordCard(s){
+  const p = prop(s.prop);
+  return `<div class="card"><div class="card-head"><h3>${esc(s.title)}</h3>${s.done ? '<span class="pill p-ok">Samordnad</span>' : `<span class="chip acc">${esc(s.when)}</span>`}</div>
+    <div class="muted" style="font-size:12px;margin-bottom:8px">${esc(p.name)}</div>
+    <ul style="margin:0 0 10px;padding-left:18px;font-size:13px">${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="num" style="font-size:13px"><span class="muted" style="text-decoration:line-through">${kr(s.separate)}</span> → <b>${kr(s.combined)}</b> <span class="pill p-ok">−${kr(s.separate - s.combined)}</span></div>
+      ${s.done ? `<span class="mono muted">${s.wo}</span>` : `<button class="btn pri sm" data-act="coord" data-arg="${s.id}">Samordna till en order</button>`}</div></div>`;
+}
+
+const SEV = {A:'crit', B:'warn', C:'ok'};
+const AVTAL = [
+  {prop:'P1', what:'Fasad och tak, drönare med LiDAR', every:'Vartannat år', last:'2025-09', next:'2027-09', by:'Drönarinspektion Syd AB'},
+  {prop:'P1', what:'Avloppsstammar, rördrönare', every:'Vart tredje år', last:null, next:'2027-02', by:'VVS-Partner Syd AB'},
+  {prop:'P1', what:'Rondering tak, vind och källare', every:'Varje kvartal', last:'2026-10', next:'2027-01', by:'Fastighetsskötare'},
+  {prop:'P2', what:'Fasad och tak, drönare med LiDAR', every:'Vartannat år', last:'2026-05', next:'2028-05', by:'Drönarinspektion Syd AB'},
+  {prop:'P2', what:'Avloppsstammar, rördrönare', every:'Vart tredje år', last:'2026-11', next:'2029-11', by:'VVS-Partner Syd AB'},
+  {prop:'P2', what:'Rondering tak, vind och källare', every:'Varje kvartal', last:'2026-10', next:'2027-01', by:'Fastighetsskötare'},
+  {prop:'P3', what:'Fasad och tak, drönare med LiDAR', every:'Vartannat år', last:null, next:'2027-04', by:'Drönarinspektion Syd AB'},
+  {prop:'P3', what:'Krypgrund, fukt och påväxt', every:'Varje år', last:'2026-09', next:'2027-09', by:'Fastighetsskötare'},
+];
+const SEVTXT = {A:'Åtgärda omgående', B:'Inom 6 mån', C:'Planera in'};
+function facadeSvg(sc){
+  const w = 480, h = 230;
+  let win = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) win += `<rect x="${40 + c * 60}" y="${100 + r * 40}" width="26" height="22" rx="2" fill="var(--surface)" stroke="var(--line)"/>`;
+  const marks = sc.findings.map((f, i) => `<g><circle cx="${f.x}" cy="${f.y}" r="16" fill="var(--${SEV[f.sev]})" opacity=".18"/><circle cx="${f.x}" cy="${f.y}" r="10" fill="var(--${SEV[f.sev]})"/><text x="${f.x}" y="${f.y + 4}" text-anchor="middle" style="fill:#fff;font-weight:700">${i + 1}</text></g>`).join('');
+  // punktmoln-känsla: glesa prickar
+  const r = rng(sc.id.length * 31 + sc.findings.length); let pts = '';
+  for (let i = 0; i < 260; i++) { const x = 20 + r() * 440, y = 30 + r() * 190; const inRoof = y < 90 && Math.abs(x - 240) < 220 - (90 - y) * 0.2; if (y >= 90 || inRoof) pts += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="var(--accent)" opacity=".35"/>`; }
+  return `<div class="svgwrap"><svg viewBox="0 0 ${w} ${h}" width="100%" style="min-width:380px" role="img" aria-label="Fasad och tak med skanningsfynd">
+    <polygon points="20,90 60,30 420,30 460,90" fill="var(--surface-2)" stroke="var(--muted)"/>
+    <rect x="20" y="90" width="440" height="130" fill="var(--surface-2)" stroke="var(--muted)"/>
+    ${win}<rect x="380" y="172" width="44" height="10" fill="var(--muted)" opacity=".5"/>${pts}${marks}
+    <line x1="20" x2="460" y1="221" y2="221" stroke="var(--fg)" stroke-width="2"/></svg></div>`;
+}
+function pipeSvg(sc){
+  const w = 480, h = 120, L = 14.5, x = m => 30 + m / L * 420;
+  const floors = [0, 2.9, 5.8, 8.7, 11.6].map((m, i) => `<line x1="${x(m)}" x2="${x(m)}" y1="30" y2="92" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${x(m) + 3}" y="26">${i === 0 ? 'Källare' : 'Plan ' + i}</text>`).join('');
+  const marks = sc.findings.map((f, i) => `<g><circle cx="${x(f.m)}" cy="60" r="16" fill="var(--${SEV[f.sev]})" opacity=".18"/><circle cx="${x(f.m)}" cy="60" r="10" fill="var(--${SEV[f.sev]})"/><text x="${x(f.m)}" y="64" text-anchor="middle" style="fill:#fff;font-weight:700">${i + 1}</text></g>`).join('');
+  return `<div class="svgwrap"><svg viewBox="0 0 ${w} ${h}" width="100%" style="min-width:380px" role="img" aria-label="Avloppsstam med fynd per meter">
+    ${floors}<rect x="30" y="48" width="420" height="24" rx="12" fill="var(--surface-2)" stroke="var(--muted)"/>
+    <rect x="${x(2.4)}" y="50" width="${x(4.2) - x(2.4)}" height="20" fill="var(--crit)" opacity=".25"/>
+    ${marks}${[0, 5, 10, 14.5].map(m => `<text x="${x(m)}" y="${h - 6}" text-anchor="middle">${String(m).replace('.', ',')} m</text>`).join('')}</svg></div>`;
+}
+// ───────── Akut-vy (facility manager) ─────────
+const CONSEQ = {
+  C1:{text:'Blandaren läcker in i bänkskåpet och golvet. Vattenskada i bjälklaget och i lägenheten under (1002). Hyresgästen måste flytta ut under torkning.', kind:'Egendom', lo:150000, hi:250000, fix:3200, dl:'Inom 2 veckor'},
+  C2:{text:'Stopp i stam B. Avloppsvatten tränger upp i golvbrunnar i 6 lägenheter. Sanering och ersättningsboende.', kind:'Egendom', lo:80000, hi:300000, fix:18000, dl:'Inom 1 vecka'},
+  C13:{text:'Tätskiktet släpper igenom vatten. Fukt i bjälklaget och mögel i badrum och lägenheten bredvid.', kind:'Egendom', lo:200000, hi:400000, fix:85000, dl:'Planera Q1 2027'},
+  C3:{text:'Mögel på blindbotten. Lukt sprids upp i lägenheterna och kan ge hälsobesvär. Det kan leda till hyresreduktion.', kind:'Hälsa', lo:150000, hi:500000, fix:45000, dl:'Före april 2027'},
+  C4:{text:'Servisledningen läcker eller brister. Hela huset blir utan vatten och marken måste grävas upp akut.', kind:'Drift', lo:60000, hi:200000, fix:120000, dl:'Under 2027'},
+  C15:{text:'Varmvattnet kan bli för kallt. Det ger risk för legionella och att 8 lägenheter blir utan varmvatten.', kind:'Hälsa', lo:40000, hi:90000, fix:65000, dl:'Under 2027'},
+};
+const KIND_COL = {Person:'crit', Hälsa:'crit', Egendom:'warn', Drift:'warn'};
+function buildAcute(){
+  const items = [];
+  S.comps.forEach(c => {
+    const r = risk(c); if (r.total < 50 && !c.nodes.map(node).some(n => n && last(n) >= n.crit)) return;
+    const w = S.wos.find(x => x.comp === c.id && x.status !== 'Klar');
+    const why = [`Riskpoäng ${r.total}: ålder ${r.age}/${r.l} år`];
+    c.nodes.forEach(k => { const n = node(k); if (nodeScore(n) > 8) why.push(`${n.name}: ${last(n)} ${n.unit}`); });
+    const rep = openReports(c).length; if (rep) why.push(`${rep} hyresgästrapport${rep > 1 ? 'er' : ''}`);
+    let cq = CONSEQ[c.id] || {text:'Fortsatt förslitning. Risk för haveri och akut åtgärd till högre kostnad.', kind:'Drift', lo:c.cost * 1.2, hi:c.cost * 2, fix:c.cost, dl:'Planera in'};
+    let score = r.total;
+    const alarm = c.nodes.map(node).find(n => n && last(n) >= n.crit);
+    if (alarm) {
+      score = Math.max(score, 97);
+      why.unshift(`Aktivt larm: ${alarm.name} (${last(alarm)} ${alarm.unit})`);
+      if (/flood/i.test(alarm.metric || '')) cq = {text:'Vatten läcker ut just nu. Stäng vattnet och skicka någon direkt, annars sprider det sig till golv, bjälklag och lägenheten under.', kind:'Egendom', lo:100000, hi:300000, fix:2500, dl:'Nu'};
+    }
+    items.push({score, title:`${c.name}`, where:`${prop(c.prop).name} · ${c.place}`, why, cq, wo:w, comp:c.id, act:['newWO', c.id]});
+  });
+  const attach = (cid, line) => { const it = items.find(i => i.comp === cid); if (it) { it.why.push(line); return true; } return false; };
+  S.scans.forEach(sc => sc.findings.forEach((f, i) => {
+    if (f.wo && S.wos.find(w => w.id === f.wo)?.status === 'Klar') return;
+    if (f.sev === 'C') return;
+    if (f.sev !== 'A' && attach(f.comp, `Inspektion ${sc.id}: ${f.t}`)) return;
+    if (attach(f.comp, `Inspektion ${sc.id}: ${f.t}`) && !f.cq) return;
+    const w = f.wo ? S.wos.find(x => x.id === f.wo) : null;
+    items.push({score: f.sev === 'A' ? 95 : 58, title:f.t, where:`${prop(sc.prop).name} · ${sc.title}`, why:[`Inspektion ${sc.id} (${sc.date}): ${f.d}`], cq: f.cq || {text:'Skadan växer till nästa skanning och åtgärden blir större.', kind:'Egendom', lo:20000, hi:60000, fix:8000, dl:'Inom 6 månader'}, wo:w, comp:f.comp, act:['scanWO', `${sc.id}|${i}`]});
+  }));
+  S.insp.forEach(b => b.notes.forEach((n, i) => {
+    if (n.sev === 'C') return;
+    const w = n.wo ? S.wos.find(x => x.id === n.wo) : null; if (w && w.status === 'Klar') return;
+    if (n.sev === 'B' && b.comp && attach(b.comp, `${b.type} ${b.id}: ${n.t}`)) return;
+    items.push({score: n.sev === 'A' ? 92 : 56, title:n.t, where:`${prop(b.prop).name} · ${b.type} ${b.date}`, why:[`Anmärkning klass ${n.sev} i protokoll ${b.id}`], cq: n.cq || {text:'Anmärkningen står kvar vid nästa besiktning och kan leda till föreläggande.', kind:'Drift', lo:10000, hi:40000, fix:6000, dl:'Inom 6 månader'}, wo:w, comp:b.comp, act:['noteWO', `${b.id}|${i}`]});
+  }));
+  return items.sort((a, b) => b.score - a.score);
+}
+const tkr = n => fmt.format(Math.round(n / 1000)) + ' tkr';
+function acuteCard(it, rank, big){
+  const cq = it.cq, l = level(it.score);
+  const costIf = cq.hi ? `${tkr(cq.lo)}–${tkr(cq.hi)}` : 'Personskada, kan inte prissättas';
+  const status = it.wo ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip acc">${it.wo.id} · ${it.wo.status}</span><span class="muted" style="font-size:12px">${esc(it.wo.assignee)}</span><a href="#arbetsorder" data-act="go" data-arg="arbetsorder" data-hl="${it.wo.id}" style="font-size:13px">Visa order</a></div>`
+    : `<button class="btn pri ${big ? '' : 'sm'}" data-act="${it.act[0]}" data-arg="${it.act[1]}">Skapa arbetsorder</button>`;
+  if (!big) return `<div class="ak-row"><div class="score s-${l}" style="width:38px;height:38px;font-size:.95rem">${rank}</div>
+    <div style="min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(it.title)}</b><span class="pill p-${KIND_COL[cq.kind]}">${cq.kind}</span></div>
+    <div class="muted" style="font-size:12px">${esc(it.where)}</div>
+    <div style="font-size:13px;margin-top:4px"><b style="color:var(--crit)">Om inget görs:</b> ${esc(cq.text)}</div>
+    <div class="num" style="font-size:12px;margin-top:4px">Åtgärd ${kr(cq.fix)} · Skada ${costIf} · <b>${esc(cq.dl)}</b></div></div>
+    <div>${status}</div></div>`;
+  return `<div class="ak-card ak-${l}">
+    <div class="ak-rank">${rank}</div>
+    <div class="ak-main">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill p-${KIND_COL[cq.kind]}">Risk: ${cq.kind}</span><span class="chip">Prio ${it.score}</span><span class="chip" style="background:var(--crit-soft);color:var(--crit)">${esc(cq.dl)}</span></div>
+      <h2 style="font-size:1.35rem;margin-top:8px">${esc(it.title)}</h2>
+      <div class="muted">${esc(it.where)}</div>
+      <div class="ak-cq"><span class="label" style="color:var(--crit)">Om inget görs</span><p>${esc(cq.text)}</p></div>
+      <div class="ak-money"><div><span class="label">Åtgärda nu</span><b class="num">${kr(cq.fix)}</b></div><div><span class="label">Om det händer</span><b class="num" style="color:var(--crit)">${costIf}</b></div></div>
+      <div class="why" style="margin-top:8px">Underlag: ${it.why.map(esc).join(' · ')}</div>
+      <div style="margin-top:12px">${status}</div>
+    </div></div>`;
+}
+function viewAkut(){
+  const items = buildAcute(), n = Math.min(UI.akutN, items.length);
+  const top = items.slice(0, 3), rest = items.slice(3, n);
+  const savedIf = top.reduce((s, i) => s + (i.cq.hi || 0), 0);
+  return `<div class="head"><div><h1>Akut just nu</h1><p>Bara det som är mest bråttom, med konsekvensen om inget görs. Prioriteringen bygger på sensorer, hyresgäster, besiktningar och regelbundna inspektioner.</p></div>
+    <span class="muted num">${items.length} punkter totalt · de tre översta kan kosta upp till ${tkr(savedIf)}</span></div>
+  <div class="grid">${top.map((it, i) => acuteCard(it, i + 1, true)).join('')}</div>
+  ${rest.length ? `<div class="card" style="margin-top:16px"><div class="card-head"><h2>Därefter, i fallande prio</h2><span class="muted num">${4}–${n} av ${items.length}</span></div>${rest.map((it, i) => acuteCard(it, i + 4, false)).join('')}</div>` : ''}
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:18px">
+    ${n < items.length ? `<button class="btn pri" data-act="akutMore" style="min-width:200px">Mera (${Math.min(3, items.length - n)} till)</button>` : `<span class="muted">Alla ${items.length} punkter visas</span>`}
+    ${n > 3 ? `<button class="btn" data-act="akutLess">Visa bara topp 3</button>` : ''}
+  </div>`;
+}
+
+// ───────── Budgetarbete ─────────
+const BUD26 = {VVS:110000, Avlopp:40000, Klimatskal:60000, Ventilation:40000, El:25000};
+const DRIFT26 = {budget:380000, utfall:395000};
+const BUDG = {items:null, idx:3, res:60, extra:[]};
+function q4(){ return ['Q1','Q2','Q3','Q4']; }
+function genBudget(){
+  const prev = Object.fromEntries((BUDG.items || []).map(i => [i.id, i]));
+  const items = [];
+  const add = (id, src, title, propId, catName, amount, q) => { const o = prev[id]; items.push({id, src, title, prop:propId, cat:catName, amount: o ? o.amount : Math.round(amount), include: o ? o.include : true, q: o ? o.q : q}); };
+  planData()[0].items.forEach(({c, cost}) => add('plan-' + c.id, 'Underhållsplan', `${c.name}, ${c.place}`, c.prop, c.cat, cost, c.type.includes('FM-200') ? 'Q1' : c.cat === 'Klimatskal' ? 'Q2' : 'Q3'));
+  buildAcute().filter(i => i.score >= 80 && !items.some(x => x.id === 'plan-' + i.comp)).forEach((i, k) => { const c = comp(i.comp) || S.comps[0]; add('akut-' + (i.comp || k) + '-' + k, 'Akut-vy', i.title, c.prop, c.cat, i.cq.fix, 'Q1'); });
+  S.insp.filter(b => b.next >= '2027-01' && b.next < '2028').forEach(b => add('besikt-' + b.id, 'Besiktning', `${b.type} (förfaller ${b.next})`, b.prop, b.comp ? comp(b.comp).cat : 'El', {Takbesiktning:8000, Hissbesiktning:6000}[b.type] || 3000, 'Q' + Math.ceil(+b.next.slice(5,7) / 3)));
+  S.scans.filter(sc => sc.next.startsWith('2027')).forEach(sc => add('scan-' + sc.id, 'Inspektionsavtal', `${sc.title}, ${prop(sc.prop).name}`, sc.prop, 'Klimatskal', 18000, 'Q3'));
+  S.coord.filter(c => !c.done).forEach(c => add('coord-' + c.id, 'Samordning', c.title, c.prop, {S1:'Klimatskal', S2:'VVS', S3:'El'}[c.id], c.combined, 'Q1'));
+  BUDG.extra.forEach(e => add(e.id, e.src, e.title, e.prop, e.cat, e.amount, e.q));
+  BUDG.items = items;
+}
+function budgetTotals(){
+  const st = stats(), inc = BUDG.items.filter(i => i.include);
+  const drift = DRIFT26.utfall * (1 + BUDG.idx / 100), reserve = st.akut * BUDG.res / 100;
+  const sum = inc.reduce((a, i) => a + i.amount, 0);
+  return {inc, drift, reserve, sum, total: sum + drift + reserve, st};
+}
+function hbars(rows, max){
+  return rows.map(([l, v, col, sub]) => `<div class="bd" style="grid-template-columns:150px minmax(0,1fr) 92px"><span>${l}${sub ? `<div class="muted" style="font-size:11px">${sub}</div>` : ''}</span><div class="bar" style="height:12px"><i style="width:${Math.max(1, v / max * 100)}%;background:${col}"></i></div><b class="num" style="text-align:right">${tkr(v)}</b></div>`).join('');
+}
+function viewBudgetarbete(){
+  if (!BUDG.items) genBudget();
+  const tab = UI.budTab || 'input';
+  const tabs = [['input','1. Input till 2027'],['utfall','2. Analys av utfall 2026'],['ny','3. Nedbrytning budget 2027']];
+  const T = budgetTotals();
+  let body = '';
+  if (tab === 'input') {
+    const bySrc = {}; BUDG.items.forEach(i => (bySrc[i.src] = bySrc[i.src] || []).push(i));
+    body = `<div class="grid g-side">
+      <div class="card"><div class="card-head"><h2>Förslag på budgetposter</h2><button class="btn sm" data-act="budRegen">Hämta nytt från Kåkkollen</button></div>
+        <p class="muted" style="font-size:13px;margin-bottom:10px">Posterna kommer från underhållsplanen, Akut-vyn, besiktningar som förfaller, inspektionsavtal och samordningsförslag. Bocka ur det som ska vänta och justera belopp.</p>
+        ${Object.entries(bySrc).map(([src, its]) => `<h3 style="margin:14px 0 4px">${esc(src)} <span class="muted num" style="font-weight:400;font-size:12px">${tkr(its.filter(i=>i.include).reduce((a,i)=>a+i.amount,0))}</span></h3>
+          <div class="tbl-wrap"><table><tbody>${its.map(i => `<tr style="${i.include ? '' : 'opacity:.5'}">
+            <td style="width:28px"><input type="checkbox" id="bi-${i.id}" data-change="budInc" data-id="${i.id}" ${i.include ? 'checked' : ''} aria-label="Ta med ${esc(i.title)}"></td>
+            <td><label for="bi-${i.id}">${esc(i.title)}</label><div class="muted" style="font-size:12px">${esc(prop(i.prop).name)} · ${i.cat}</div></td>
+            <td style="width:84px"><select id="bq-${i.id}" data-change="budQ" data-id="${i.id}" aria-label="Kvartal">${q4().map(q => `<option ${i.q===q?'selected':''}>${q}</option>`).join('')}</select></td>
+            <td style="width:130px"><input type="number" id="ba-${i.id}" data-change="budAmt" data-id="${i.id}" value="${i.amount}" step="500" class="num" style="text-align:right" aria-label="Belopp"></td></tr>`).join('')}</tbody></table></div>`).join('')}
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card"><h2>Antaganden</h2><div class="grid" style="gap:12px">
+          <div class="field"><label for="b-idx">Uppräkning löpande drift (%)</label><input id="b-idx" type="number" step="0.5" value="${BUDG.idx}" data-change="budIdx"></div>
+          <div class="field"><label for="b-res">Akutreserv, andel av akut utfall 2026 (%)</label><input id="b-res" type="number" step="5" value="${BUDG.res}" data-change="budRes"><span class="muted" style="font-size:12px">Akut 2026 var ${kr(T.st.akut)}. Lägre andel förutsätter att sensorer och scanning fångar fel tidigt.</span></div>
+        </div></div>
+        <div class="card"><h2>Summa 2027</h2><div class="tbl-wrap"><table><tbody>
+          <tr><td>Valda poster (${T.inc.length} av ${BUDG.items.length})</td><td class="r num">${kr(T.sum)}</td></tr>
+          <tr><td>Löpande drift (+${BUDG.idx} %)</td><td class="r num">${kr(T.drift)}</td></tr>
+          <tr><td>Akutreserv (${BUDG.res} %)</td><td class="r num">${kr(T.reserve)}</td></tr>
+          <tr><td><b>Totalt</b></td><td class="r num"><b>${kr(T.total)}</b></td></tr>
+          <tr><td class="muted">Utfall 2026</td><td class="r num muted">${kr(T.st.akut + T.st.plan + DRIFT26.utfall)}</td></tr>
+        </tbody></table></div><button class="btn pri" style="margin-top:12px;width:100%" data-act="budTab" data-arg="ny">Se nedbrytning →</button></div>
+      </div></div>`;
+  }
+  if (tab === 'utfall') {
+    const ut = Object.fromEntries(CATS.map(c => [c, {akut:0, plan:0}]));
+    T.st.done.forEach(w => { ut[cat(w)][w.kind === 'akut' ? 'akut' : 'plan'] += w.cost || 0; });
+    const rows = CATS.map(c => { const u = ut[c].akut + ut[c].plan; return {c, b:BUD26[c], u, a:ut[c].akut, d:u - BUD26[c]}; });
+    rows.push({c:'Löpande drift', b:DRIFT26.budget, u:DRIFT26.utfall, a:0, d:DRIFT26.utfall - DRIFT26.budget});
+    const tb = rows.reduce((s, r) => s + r.b, 0), tu = rows.reduce((s, r) => s + r.u, 0);
+    const maxv = Math.max(...rows.map(r => Math.max(r.b, r.u)));
+    const big = T.st.done.filter(w => w.kind === 'akut').sort((a, b) => b.cost - a.cost).slice(0, 4);
+    const INSPEL = {
+      'AO-2001':{t:'Fuktsensorer i alla våtrum och vid diskmaskiner, Storgatan 12', amount:14000, cat:'VVS', prop:'P1'},
+      'AO-2012':{t:'Vattenstopp på diskmaskiner som saknar det', amount:9000, cat:'VVS', prop:'P1'},
+      'AO-2021':{t:'Samlat byte av blandare FM-200', amount:0, cat:'VVS', prop:'P1', note:'Finns redan i underhållsplanen'},
+      'AO-2004':{t:'Nivåsensor i avloppsbrunn, Storgatan 12', amount:4500, cat:'Avlopp', prop:'P1'},
+      'AO-2015':{t:'Takrengöring varje vår (samordnas med besiktning)', amount:9000, cat:'Klimatskal', prop:'P2'},
+      'AO-2018':{t:'Termografering av elcentraler', amount:6000, cat:'El', prop:'P3'},
+    };
+    body = `<div class="kpis k4">
+      <div class="kpi"><div class="label">Budget 2026</div><div class="v">${tkr(tb)}</div><div class="s">underhåll + drift</div></div>
+      <div class="kpi ${tu > tb ? 'crit' : ''}"><div class="label">Utfall 2026</div><div class="v">${tkr(tu)}</div><div class="s">${tu > tb ? '+' : ''}${tkr(tu - tb)} (${Math.round((tu - tb) / tb * 100)} %)</div></div>
+      <div class="kpi crit"><div class="label">Varav akut</div><div class="v">${tkr(T.st.akut)}</div><div class="s">${Math.round(T.st.akutShare * 100)} % av underhåll</div></div>
+      <div class="kpi"><div class="label">Största enskilda</div><div class="v">${tkr(big[0] ? big[0].cost : 0)}</div><div class="s">${esc(big[0] ? big[0].title : '')}</div></div></div>
+    <div class="grid g-side">
+      <div class="card"><h2>Budget mot utfall per kategori</h2><div class="tbl-wrap"><table>
+        <thead><tr><th>Kategori</th><th class="r">Budget</th><th class="r">Utfall</th><th class="r">Varav akut</th><th class="r">Avvikelse</th><th style="min-width:140px"></th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><b>${r.c}</b></td><td class="r num">${tkr(r.b)}</td><td class="r num">${tkr(r.u)}</td><td class="r num">${r.a ? tkr(r.a) : '–'}</td>
+          <td class="r num" style="color:var(--${r.d > 0 ? 'crit' : 'ok'});font-weight:600">${r.d > 0 ? '+' : ''}${tkr(r.d)}</td>
+          <td><div style="position:relative;height:16px"><div class="bar" style="position:absolute;inset:5px 0 auto;height:6px"><i style="width:${r.u / maxv * 100}%;background:var(--${r.d > 0 ? 'crit' : 'ok'})"></i></div><span style="position:absolute;top:0;bottom:0;left:${r.b / maxv * 100}%;width:2px;background:var(--fg)" title="Budget"></span></div></td></tr>`).join('')}
+        <tr><td><b>Totalt</b></td><td class="r num"><b>${tkr(tb)}</b></td><td class="r num"><b>${tkr(tu)}</b></td><td class="r num">${tkr(T.st.akut)}</td><td class="r num" style="color:var(--crit);font-weight:700">+${tkr(tu - tb)}</td><td></td></tr>
+      </tbody></table></div><p class="muted" style="font-size:12px;margin-top:8px">Stapeln visar utfall, det svarta strecket visar budget.</p></div>
+      <div class="card"><h2>Slutsatser</h2><div class="grid" style="gap:10px;font-size:13px">
+        <p><b>VVS står för nästan hela överskridandet.</b> Det är akuta vattenskador och läckor, inte planerat arbete.</p>
+        <p><b>Planerat underhåll höll budget.</b> Problemet är det som inte syntes i förväg.</p>
+        <p><b>Drift +4 %</b> beror på indexuppräkning i avtal. Räkna upp drift med index 2027.</p>
+        <p><b>Ingen post saknade dokumentation från egen personal.</b> Två entreprenörsordrar saknar dokumentation.</p></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="card-head"><h2>Avvikelser som inspel till 2027</h2><span class="label">Från händelse till budgetpost</span></div>
+      ${big.map(w => { const ins = INSPEL[w.id]; const added = BUDG.extra.some(e => e.id === 'ins-' + w.id);
+        return `<div class="ak-row"><div class="score s-crit" style="width:auto;min-width:64px;padding:0 8px;height:34px;font-size:.85rem">${tkr(w.cost)}</div>
+        <div><b>${esc(w.title)}</b><div class="muted" style="font-size:12px">${w.id} · ${dShort(w.done)} · ${esc(comp(w.comp).name)}, ${esc(prop(comp(w.comp).prop).name)}</div>
+        ${ins ? `<div style="font-size:13px;margin-top:4px"><b style="color:var(--ok)">Inspel:</b> ${esc(ins.t)}${ins.amount ? ` · ${kr(ins.amount)}` : ''}${ins.note ? ` <span class="muted">(${ins.note})</span>` : ''}</div>` : ''}</div>
+        <div>${ins && ins.amount ? (added ? '<span class="pill p-ok">Tillagd i input</span>' : `<button class="btn sm pri" data-act="budAddIns" data-arg="${w.id}">Lägg till som budgetpost</button>`) : ''}</div></div>`; }).join('')}
+    </div>`;
+    UI._inspel = INSPEL;
+  }
+  if (tab === 'ny') {
+    const share = Object.fromEntries(PROPS.map(p => [p.id, p.apts / PROPS.reduce((a, x) => a + x.apts, 0)]));
+    const byProp = Object.fromEntries(PROPS.map(p => [p.id, (T.drift + T.reserve) * share[p.id]]));
+    const byCat = Object.fromEntries(CATS.map(c => [c, 0]));
+    const byQ = {Q1:(T.drift + T.reserve) / 4, Q2:(T.drift + T.reserve) / 4, Q3:(T.drift + T.reserve) / 4, Q4:(T.drift + T.reserve) / 4};
+    const byExec = {egen:0, ent:0};
+    T.inc.forEach(i => { byProp[i.prop] += i.amount; byCat[i.cat] += i.amount; byQ[i.q] += i.amount; byExec[S.drift[i.cat]] += i.amount; });
+    const maxP = Math.max(...Object.values(byProp)), maxC = Math.max(...Object.values(byCat), 1), maxQ = Math.max(...Object.values(byQ));
+    const prev = T.st.akut + T.st.plan + DRIFT26.utfall;
+    const kinds = [['Löpande drift', T.drift, 'var(--muted)'], ['Planerat och förebyggande', T.sum, 'var(--accent)'], ['Akutreserv', T.reserve, 'var(--crit)']];
+    const w = 520, h = 190, pl = 50, pb = 24, bw = 70, yq = v => 24 + (1 - v / maxQ) * (h - 24 - pb);
+    return `<div class="head"><div><h1>Budgetarbete</h1><p>Från input och analys av årets utfall till en nedbruten budget för nästa år.</p></div><button class="btn pri" data-act="budCsv">Kopiera budget som CSV</button></div>
+    <div class="seg" role="tablist" style="margin-bottom:16px;flex-wrap:wrap">${tabs.map(([k, l]) => `<button role="tab" class="${tab===k?'on':''}" data-act="budTab" data-arg="${k}">${l}</button>`).join('')}</div>
+    <div class="kpis k4">
+      <div class="kpi"><div class="label">Budget 2027</div><div class="v">${tkr(T.total)}</div><div class="s">${T.total > prev ? '+' : ''}${tkr(T.total - prev)} mot utfall 2026</div></div>
+      <div class="kpi"><div class="label">Per lägenhet</div><div class="v">${fmt.format(Math.round(T.total / 38))} kr</div><div class="s">38 lägenheter</div></div>
+      <div class="kpi"><div class="label">Planerat och förebyggande</div><div class="v">${Math.round(T.sum / (T.sum + T.reserve) * 100)} %</div><div class="s">av underhåll (2026: ${Math.round((1 - T.st.akutShare) * 100)} %)</div></div>
+      <div class="kpi"><div class="label">Via entreprenör</div><div class="v">${Math.round(byExec.ent / Math.max(1, byExec.ent + byExec.egen) * 100)} %</div><div class="s">av valda poster, enligt driftform</div></div></div>
+    <div class="grid g2">
+      <div class="card"><h2>Per typ av kostnad</h2>${hbars(kinds.map(([l, v, c]) => [l, v, c]), Math.max(...kinds.map(k => k[1])))}
+        <h3 style="margin:18px 0 8px">Per fastighet</h3>${hbars(PROPS.map(p => [p.name, byProp[p.id], 'var(--accent)', `${fmt.format(Math.round(byProp[p.id] / p.apts))} kr/lgh`]), maxP)}
+        <p class="muted" style="font-size:12px;margin-top:8px">Drift och akutreserv fördelas efter antal lägenheter.</p></div>
+      <div class="card"><h2>Per kategori (valda poster)</h2>${hbars(CATS.map(c => [c, byCat[c], CAT_COL[c], S.drift[c] === 'egen' ? 'Egen drift' : ENT[c]]), maxC)}
+        <h3 style="margin:18px 0 8px">Kassaflöde per kvartal</h3>
+        <div class="svgwrap"><svg viewBox="0 0 ${w} ${h}" width="100%" style="min-width:360px" role="img" aria-label="Budget per kvartal">
+          ${[0, .5, 1].map(f => `<line x1="${pl}" x2="${w - 6}" y1="${yq(maxQ * f)}" y2="${yq(maxQ * f)}" stroke="var(--line)"/><text x="${pl - 6}" y="${yq(maxQ * f) + 4}" text-anchor="end">${tkr(maxQ * f)}</text>`).join('')}
+          ${q4().map((q, i) => { const x = pl + 24 + i * ((w - pl - 30) / 4); return `<rect x="${x}" y="${yq(byQ[q])}" width="${bw}" height="${yq(0) - yq(byQ[q])}" rx="3" fill="var(--accent)"/><text x="${x + bw / 2}" y="${yq(byQ[q]) - 6}" text-anchor="middle" style="fill:var(--fg);font-weight:600">${tkr(byQ[q])}</text><text x="${x + bw / 2}" y="${h - 6}" text-anchor="middle">${q}</text>`; }).join('')}
+        </svg></div><p class="muted" style="font-size:12px">${(() => { const top = q4().reduce((a, q) => byQ[q] > byQ[a] ? q : a, 'Q1'); const big = T.inc.filter(i => i.q === top).sort((a, b) => b.amount - a.amount).slice(0, 2).map(i => i.title.split(',')[0].toLowerCase()); return `${top} är tyngst, främst ${big.join(' och ')}. Flytta poster mellan kvartal under Input.`; })()}</p></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Alla poster</h2><div class="tbl-wrap"><table><thead><tr><th>Post</th><th>Källa</th><th>Fastighet</th><th>Kategori</th><th>Utförare</th><th>Kvartal</th><th class="r">Belopp</th></tr></thead><tbody>
+      ${T.inc.slice().sort((a, b) => b.amount - a.amount).map(i => `<tr><td>${esc(i.title)}</td><td><span class="chip">${esc(i.src)}</span></td><td>${esc(prop(i.prop).name)}</td><td>${i.cat}</td><td>${S.drift[i.cat] === 'egen' ? 'Egen' : 'Entreprenör'}</td><td>${i.q}</td><td class="r num">${kr(i.amount)}</td></tr>`).join('')}
+      <tr><td>Löpande drift (+${BUDG.idx} %)</td><td><span class="chip">Avtal</span></td><td>Alla</td><td>–</td><td>–</td><td>Q1–Q4</td><td class="r num">${kr(T.drift)}</td></tr>
+      <tr><td>Akutreserv (${BUDG.res} % av akut 2026)</td><td><span class="chip">Antagande</span></td><td>Alla</td><td>–</td><td>–</td><td>Q1–Q4</td><td class="r num">${kr(T.reserve)}</td></tr>
+      <tr><td colspan="6"><b>Totalt</b></td><td class="r num"><b>${kr(T.total)}</b></td></tr></tbody></table></div></div>`;
+  }
+  return `<div class="head"><div><h1>Budgetarbete</h1><p>Från input och analys av årets utfall till en nedbruten budget för nästa år.</p></div><button class="btn pri" data-act="budCsv">Kopiera budget som CSV</button></div>
+    <div class="seg" role="tablist" style="margin-bottom:16px;flex-wrap:wrap">${tabs.map(([k, l]) => `<button role="tab" class="${tab===k?'on':''}" data-act="budTab" data-arg="${k}">${l}</button>`).join('')}</div>${body}`;
+}
+
+// ───────── Leverantörsportal ─────────
+const SUPP = [
+  {name:'VVS-Partner Syd AB', cats:['VVS','Avlopp'], contact:'order@vvspartner.example', phone:'0456-10 20 30', own:true, avtal:'Ramavtal t.o.m. 2027-12'},
+  {name:'Elteamet AB', cats:['El'], contact:'service@elteamet.example', phone:'0456-11 22 33', own:true, avtal:'Ramavtal t.o.m. 2027-06'},
+  {name:'Ventkontroll AB', cats:['Ventilation'], contact:'bokning@ventkontroll.example', phone:'0456-12 34 56', own:true, avtal:'Löpande'},
+  {name:'Bygg & Fasad AB', cats:['Klimatskal'], contact:'info@byggfasad.example', phone:'0456-13 57 91', own:true, avtal:'Löpande'},
+  {name:'Drönarinspektion Syd AB', cats:['Klimatskal'], contact:'flyg@dronarinspektion.example', phone:'0456-14 14 14', own:true, avtal:'Inspektionsavtal, vartannat år'},
+];
+const CATALOG = [
+  {id:'t1', name:'Drönarinspektion med LiDAR', desc:'Fasad och tak, rapport med fynd och jämförelse mot förra gången.', cat:'Klimatskal', by:'Drönarinspektion Syd AB', price:'från 14 000 kr/hus', comp:{P1:'C17', P2:'C6', P3:'C8'}},
+  {id:'t2', name:'Stamspolning och rörfilmning', desc:'Spolning och rördrönare i stammarna, fynd per meter.', cat:'Avlopp', by:'Rörteknik Väst AB', price:'från 650 kr/lgh', comp:{P1:'C4', P2:'C2', P3:'C15'}},
+  {id:'t3', name:'VVS-jour dygnet runt', desc:'Utryckning vid läckage och stopp, inom 2 timmar.', cat:'VVS', by:'VVS-Partner Syd AB', price:'abonnemang', comp:{P1:'C1', P2:'C13', P3:'C15'}},
+  {id:'t4', name:'OVK och ventilationsservice', desc:'Obligatorisk ventilationskontroll med protokoll direkt i Kåkkollen.', cat:'Ventilation', by:'Ventkontroll AB', price:'från 9 500 kr/hus', comp:{P1:'C7', P2:'C7', P3:'C7'}},
+  {id:'t5', name:'Takrengöring och hängrännor', desc:'Mossa, ränndalar och hängrännor. Kan samordnas med inspektion.', cat:'Klimatskal', by:'Höjdarbeten Syd AB', price:'från 7 000 kr/hus', comp:{P1:'C17', P2:'C6', P3:'C8'}},
+  {id:'t6', name:'Energideklaration', desc:'Certifierad energiexpert, deklaration och åtgärdsförslag.', cat:'El', by:'Energiexpert AB', price:'från 12 000 kr/hus', comp:{P1:'C14', P2:'C7', P3:'C8'}},
+  {id:'t7', name:'Radonmätning', desc:'Långtidsmätning enligt metodbeskrivning, 2 månader.', cat:'Klimatskal', by:'Miljömät AB', price:'från 400 kr/lgh', comp:{P1:'C17', P2:'C6', P3:'C3'}},
+  {id:'t8', name:'Fuktinventering krypgrund och vind', desc:'Okulär kontroll och mätning, med förslag på åtgärd.', cat:'Klimatskal', by:'Fuktexperterna AB', price:'från 6 500 kr/hus', comp:{P1:'C17', P2:'C6', P3:'C3'}},
+];
+const MY_SERVICES = new Set(['t1', 't4']);
+function suppStats(name){
+  const ws = S.wos.filter(w => w.assignee === name && w.status === 'Klar');
+  if (!ws.length) return null;
+  return {n:ws.length, doc:Math.round(ws.filter(w => w.doc).length / ws.length * 100), resp:Math.round(ws.reduce((a, w) => a + (w.resp || 0), 0) / ws.length)};
+}
+function viewLeverantorer(){
+  const tab = UI.levTab || 'mina';
+  const tabs = [['mina','Mina leverantörer'], ['tjanster','Tjänster att plocka in']];
+  let body = '';
+  if (tab === 'mina') {
+    const mine = CATALOG.filter(t => MY_SERVICES.has(t.id));
+    body = `<div class="grid">
+      <div class="card"><div class="card-head"><h2>Leverantörer</h2><span class="muted">${SUPP.length} st</span></div><div class="tbl-wrap"><table>
+        <thead><tr><th>Leverantör</th><th>Kategori</th><th>Kontakt</th><th class="r">Uppföljning 2026</th><th></th></tr></thead><tbody>
+        ${SUPP.map(s => { const st = suppStats(s.name); const usedFor = CATS.filter(c => S.drift[c] === 'ent' && ENT[c] === s.name);
+          return `<tr><td><b>${esc(s.name)}</b>${s.own ? '' : ' <span class="chip acc">Från portalen</span>'}<div class="muted" style="font-size:12px">${esc(s.avtal || '–')}</div></td><td>${s.cats.join(', ')}</td>
+          <td><span style="user-select:all;font-size:12px">${esc(s.contact)}</span><div class="muted" style="font-size:12px">${esc(s.phone || '')}</div></td>
+          <td class="r" style="white-space:normal">${st ? `<span class="num">${st.n} ordrar · ${st.resp} h</span><div><span class="pill p-${st.doc >= 90 ? 'ok' : st.doc >= 70 ? 'warn' : 'crit'}">${st.doc} % dokumenterat</span></div>` : '<span class="muted">Inga ordrar än</span>'}</td>
+          <td>${usedFor.length ? `<span class="pill p-ok">Utförare ${usedFor.join(', ')}</span>` : s.cats.map(c => `<button class="btn sm" data-act="useSupp" data-arg="${esc(s.name)}|${c}">Använd för ${c}</button>`).join(' ')}</td></tr>`; }).join('')}
+      </tbody></table></div></div>
+      <div class="grid g2">
+        <div class="card"><h2>Lägg till leverantör</h2><div class="grid" style="gap:10px;margin-top:4px">
+          <div class="field"><label for="s-name">Företag</label><input id="s-name" type="text" placeholder="t.ex. Lokala Rör AB"></div>
+          <div class="field"><label for="s-cat">Kategori</label><select id="s-cat">${CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
+          <div class="field"><label for="s-contact">E-post för beställning</label><input id="s-contact" type="text" placeholder="order@foretag.se"></div>
+          <button class="btn pri" data-act="addSupp">Lägg till</button></div></div>
+        <div class="card"><h2>Mina tjänster</h2>${mine.length ? mine.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(t.name)}</b><div class="muted" style="font-size:12px">${esc(t.by)} · ${esc(t.price)}</div></div>`).join('') : '<p class="muted">Inga tjänster valda än.</p>'}
+          <button class="btn" style="margin-top:12px" data-act="levTab" data-arg="tjanster">Hitta fler tjänster</button></div>
+      </div></div>`;
+  } else {
+    body = `<div class="grid g3">${CATALOG.map(t => { const has = MY_SERVICES.has(t.id);
+      return `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card-head" style="margin:0"><h3>${esc(t.name)}</h3><span class="chip">${t.cat}</span></div>
+        <p class="muted" style="font-size:13px">${esc(t.desc)}</p>
+        <div style="font-size:13px"><b>${esc(t.by)}</b> · <span class="num">${esc(t.price)}</span></div>
+        <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          ${has ? `<select id="ord-${t.id}" aria-label="Fastighet" style="width:auto">${PROPS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select><button class="btn sm pri" data-act="orderSvc" data-arg="${t.id}">Beställ</button>`
+            : `<button class="btn sm pri" data-act="addSvc" data-arg="${t.id}">Lägg till i mina tjänster</button>`}
+        </div></div>`; }).join('')}</div>
+      <p class="muted" style="font-size:12px;margin-top:12px">Exempel på tjänster och priser i demon. Beställningar blir arbetsordrar och dokumentationen hamnar på rätt komponent.</p>`;
+  }
+  return `<div class="head"><div><h1>Leverantörer och tjänster</h1><p>Lägg in dina egna leverantörer eller plocka in tjänster från portalen. Beställning, uppföljning och dokumentation på ett ställe.</p></div></div>
+    <div class="seg" role="tablist" style="margin-bottom:16px">${tabs.map(([k, l]) => `<button role="tab" class="${tab === k ? 'on' : ''}" data-act="levTab" data-arg="${k}">${l}</button>`).join('')}</div>${body}`;
+}
+
+function viewSkanningar(){
+  const all = S.scans.flatMap(sc => sc.findings.map(f => ({sc, f})));
+  const open = all.filter(x => !x.f.wo);
+  return `<div class="head"><div><h1>Regelbunden inspektion</h1><p>Husen inspekteras enligt avtal, inte bara en gång. Drönare med LiDAR tar fasad och tak, rördrönare tar avloppsstammarna och ronderingar tar resten. Varje inspektion jämförs med den förra så att förändringar syns i millimeter.</p></div></div>
+  <div class="kpis k4">
+    <div class="kpi"><div class="label">Aktiva avtal</div><div class="v">${AVTAL.length}</div><div class="s">${PROPS.length} fastigheter</div></div>
+    <div class="kpi crit"><div class="label">Fynd klass A</div><div class="v">${all.filter(x => x.f.sev === 'A').length}</div><div class="s">balkong, stam</div></div>
+    <div class="kpi warn"><div class="label">Fynd utan arbetsorder</div><div class="v">${open.length}</div><div class="s">av ${all.length}</div></div>
+    <div class="kpi"><div class="label">Nästa inspektion</div><div class="v" style="font-size:1.4rem;padding-top:6px">${AVTAL.slice().sort((a, b) => a.next.localeCompare(b.next))[0].next}</div><div class="s">${(a => a.what + ', ' + prop(a.prop).name)(AVTAL.slice().sort((a, b) => a.next.localeCompare(b.next))[0])}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Inspektionsavtal</h2><span class="label">Ingår i tjänsten</span></div><div class="tbl-wrap"><table>
+    <thead><tr><th>Fastighet</th><th>Inspektion</th><th>Intervall</th><th>Senast</th><th>Nästa</th><th>Utförare</th></tr></thead><tbody>
+    ${AVTAL.slice().sort((a, b) => a.prop.localeCompare(b.prop) || a.next.localeCompare(b.next)).map(a => `<tr><td>${esc(prop(a.prop).name)}</td><td><b>${esc(a.what)}</b></td><td>${esc(a.every)}</td><td class="num">${a.last || '<span class="muted">Nollmätning ej gjord</span>'}</td><td class="num">${a.next <= '2027-03' ? `<span class="pill p-warn">${a.next}</span>` : a.next}</td><td>${esc(a.by)}</td></tr>`).join('')}
+    </tbody></table></div></div>
+  <h2 style="margin:6px 0 12px">Senaste inspektionerna</h2>
+  <div class="grid">${S.scans.map(sc => `<div class="card"><div class="card-head"><div><h2>${esc(sc.title)} · ${esc(prop(sc.prop).name)}</h2><div class="muted" style="font-size:12px">${esc(sc.meta)}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip acc">Inspekterad ${sc.date}</span>${sc.prev ? `<span class="chip">Jämförd med ${sc.prev}</span>` : '<span class="chip">Nollmätning</span>'}<span class="chip">Nästa ${sc.next} · ${sc.interval}</span></div></div>
+    <div class="grid g2">
+      <div>${sc.kind === 'pipe' ? pipeSvg(sc) : facadeSvg(sc)}<div class="muted" style="font-size:12px;margin-top:6px">Avtal: ${esc(sc.avtal)}</div></div>
+      <div>${sc.findings.map((f, i) => `<div style="display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)">
+        <div class="score s-${SEV[f.sev]}" style="width:26px;height:26px;font-size:.8rem;border-radius:50%">${i + 1}</div>
+        <div><b>${esc(f.t)}</b><div class="muted" style="font-size:12px">${sc.kind === 'pipe' ? String(f.m).replace('.', ',') + ' m · ' : ''}${esc(f.d)} · Klass ${f.sev}: ${SEVTXT[f.sev]}</div></div>
+        ${f.wo ? `<span class="mono muted">${f.wo}</span>` : `<button class="btn sm" data-act="scanWO" data-arg="${sc.id}|${i}">Arbetsorder</button>`}</div>`).join('')}</div>
+    </div></div>`).join('')}</div>`;
+}
+
+function viewBesiktningar(){
+  const ins = S.insp.slice().sort((a, b) => String(a.next).localeCompare(String(b.next)));
+  const openNotes = S.insp.flatMap(b => b.notes.filter(n => !n.wo).map(n => ({b, n})));
+  const soon = S.insp.filter(b => b.next !== '—' && b.next <= '2027-06-30');
+  return `<div class="head"><div><h1>Besiktningar och samordning</h1><p>Alla protokoll samlas på fastigheten och komponenten. Anmärkningar blir arbetsordrar. Åtgärder på samma plats samordnas till ett tillfälle.</p></div>
+    <label class="btn pri" for="up-insp" style="display:inline-block">Ladda upp protokoll</label><input id="up-insp" type="file" accept=".pdf,image/*" data-change="insp" hidden></div>
+  <div class="kpis k4">
+    <div class="kpi"><div class="label">Protokoll</div><div class="v">${S.insp.length}</div><div class="s">3 fastigheter</div></div>
+    <div class="kpi warn"><div class="label">Förfaller inom 7 mån</div><div class="v">${soon.length}</div><div class="s">${soon.map(b => b.type).join(', ')}</div></div>
+    <div class="kpi crit"><div class="label">Öppna anmärkningar</div><div class="v">${openNotes.length}</div><div class="s">${openNotes.filter(x => x.n.sev === 'A').length} st klass A</div></div>
+    <div class="kpi"><div class="label">Sparat med samordning</div><div class="v">${fmt.format(Math.round(S.coord.reduce((s, c) => s + c.separate - c.combined, 0) / 1000))} tkr</div><div class="s">${S.coord.length} förslag</div></div>
+  </div>
+  <h2 style="margin:6px 0 12px">Samordningsförslag</h2>
+  <div class="grid g3" style="margin-bottom:20px">${S.coord.map(coordCard).join('')}</div>
+  <div class="grid g-side">
+    <div class="card"><div class="card-head"><h2>Protokoll</h2><span class="label">Sorterat på nästa besiktning</span></div><div class="tbl-wrap"><table>
+      <thead><tr><th>Besiktning</th><th>Fastighet</th><th>Senast</th><th>Nästa</th><th>Anmärkningar</th><th>Fil</th></tr></thead><tbody>
+      ${ins.map(b => { const open = b.notes.filter(n => !n.wo).length; const due = b.next !== '—' && b.next <= '2027-06-30';
+        return `<tr><td><b>${esc(b.type)}</b><div class="muted" style="font-size:12px">${esc(b.by)} · var ${b.interval}</div></td><td>${esc(prop(b.prop).name)}</td>
+        <td class="num">${b.date}</td><td class="num">${due ? `<span class="pill p-warn">${b.next}</span>` : b.next}</td>
+        <td>${b.notes.length ? `${b.notes.length} st${open ? ` · <b style="color:var(--crit)">${open} öppna</b>` : ' · alla åtgärdade'}` : `<span class="muted">${esc(b.result || 'Inga')}</span>`}</td>
+        <td><span class="mono muted">${esc(b.file)}</span></td></tr>`; }).join('')}
+    </tbody></table></div></div>
+    <div class="card"><h2>Öppna anmärkningar</h2>
+      ${openNotes.length ? openNotes.map(({b, n}) => `<div style="padding:9px 0;border-bottom:1px solid var(--line);display:grid;gap:6px">
+        <div style="display:flex;gap:8px;align-items:center"><span class="pill p-${SEV[n.sev]}">Klass ${n.sev}</span><span class="muted" style="font-size:12px">${esc(b.type)} · ${esc(prop(b.prop).name)}</span></div>
+        <div>${esc(n.t)}</div>
+        <div><button class="btn sm" data-act="noteWO" data-arg="${b.id}|${b.notes.indexOf(n)}">Skapa arbetsorder</button></div></div>`).join('') : '<p class="muted">Alla anmärkningar har arbetsordrar.</p>'}
+      <p class="muted" style="font-size:12px;margin-top:10px">Klass A: åtgärda omgående · B: inom 6 månader · C: planera in.</p></div>
+  </div>`;
+};
+const UI = {akutN:3, view:'oversikt', node:'n1', prop:'alla', cat:'alla', woFilter:'alla', hl:null, tenant:{step:'home', tab:'ny', issue:null, text:'', photo:null, lastId:null}};
+
+function riskList(limit){
+  const list = S.comps.map(c => ({c, r: risk(c)})).sort((a, b) => b.r.total - a.r.total).slice(0, limit);
+  return list.map(({c, r}) => {
+    const why = [];
+    if (r.age / r.l > .8) why.push(`${r.age} år av ${r.l}`);
+    c.nodes.forEach(k => { const n = node(k); if (nodeScore(n) > 8) why.push(`${n.metric === 'humidity' || n.metric === 'moisture' ? 'fukt' : n.metric === 'level' ? 'nivå' : n.metric === 'nightFlow' ? 'nattflöde' : 'temp'} ${last(n)} ${n.unit}`); });
+    const rep = openReports(c).length; if (rep) why.push(`${rep} hyresgäst­rapport${rep > 1 ? 'er' : ''}`);
+    return `<div class="risk-row" data-act="go" data-arg="k-${c.id}" tabindex="0">
+      <div class="score s-${level(r.total)}">${r.total}</div>
+      <div><div class="rname">${esc(c.name)} <span class="muted" style="font-weight:400">· ${esc(prop(c.prop).name)}, ${esc(c.place)}</span></div><div class="why">${why.join(' · ') || 'Inga avvikelser'}</div></div>
+      ${pill(r.total)}</div>`;
+  }).join('');
+}
+
+function insightFM(){
+  const fm = S.comps.filter(c => c.type === 'Tvättställsblandare FM-200');
+  const t = TYPES['Tvättställsblandare FM-200'];
+  return `<div class="insight">
+    <p><b>Mönster:</b> Tvättställsblandare FM-200 håller i snitt <b>${t.verklig} år</b> i ert bestånd (mall ${t.mall} år, ${t.n} byten). ${fm.length} st sitter kvar och är ${Math.min(...fm.map(c=>YEAR-c.inst))}–${Math.max(...fm.map(c=>YEAR-c.inst))} år. En läcka i lgh 1206 kostade 28 000 kr, ett byte kostar 3 200 kr.</p>
+    ${S.bulkPlanned ? '<span class="pill p-ok">Samlat byte lagt i plan 2027</span>' : '<button class="btn pri" data-act="bulk">Lägg samlat byte i plan 2027</button>'}
+  </div>`;
+}
+
+const V = {};
+V.besiktningar = viewBesiktningar;
+V.skanningar = viewSkanningar;
+V.leverantorer = viewLeverantorer;
+V.akut = viewAkut;
+V.budgetarbete = viewBudgetarbete;
+V.oversikt = () => {
+  const rs = S.comps.map(risk);
+  const crit = rs.filter(r => level(r.total) === 'crit').length, warn = rs.filter(r => level(r.total) === 'warn').length;
+  const open = S.wos.filter(w => w.status !== 'Klar').length;
+  const rep7 = S.reports.filter(r => r.date >= '2026-11-19').length;
+  const st = stats();
+  return `<div class="head"><div><h1>God morgon, SML</h1><p>Torsdag 26 november 2026 · 3 fastigheter · 38 lägenheter · ${S.comps.length} registrerade komponenter</p></div>
+    <button class="btn" data-act="go" data-arg="hyresgast">Öppna hyresgästappen</button></div>
+  <div class="kpis">
+    <div class="kpi crit"><div class="label">Åtgärda</div><div class="v">${crit}</div><div class="s">komponenter med hög risk</div></div>
+    <div class="kpi warn"><div class="label">Bevaka</div><div class="v">${warn}</div><div class="s">komponenter</div></div>
+    <div class="kpi"><div class="label">Öppna arbetsordrar</div><div class="v">${open}</div><div class="s">${S.wos.filter(w=>w.status!=='Klar'&&w.exec==='ent').length} hos entreprenör</div></div>
+    <div class="kpi"><div class="label">Hyresgästrapporter</div><div class="v">${rep7}</div><div class="s">senaste 7 dagarna</div></div>
+    <div class="kpi"><div class="label">Andel akut 2026</div><div class="v">${Math.round(st.akutShare*100)} %</div><div class="s">av underhållskostnad</div></div>
+  </div>
+  <div class="grid g2" style="margin-bottom:16px">${insightFM()}${coordCard(S.coord[0])}</div>
+  <div class="grid g-side">
+    <div class="card"><div class="card-head"><h2>Kräver uppmärksamhet</h2><a href="#komponenter" class="muted">Alla komponenter →</a></div>${riskList(6)}</div>
+    <div class="card"><div class="card-head"><h2>Händelser</h2><span class="label">Larm · rapporter · ordrar</span></div>
+      <div class="feed">${S.events.slice(0, 9).map(e => `<div class="ev"><time>${esc(e.t)}</time><div><span class="k k-${e.kind}">${{sensor:'Sensor',tenant:'Hyresgäst',wo:'Arbetsorder',sys:'System'}[e.kind]}</span>${esc(e.text)}</div></div>`).join('')}</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">${PROPS.map(p => {
+    const cs = S.comps.filter(c => c.prop === p.id), worst = Math.max(...cs.map(c => risk(c).total));
+    return `<div class="card"><div class="card-head"><h3>${p.name}</h3>${pill(worst)}</div><div class="muted">Byggår ${p.year} · ${p.apts} lgh · ${cs.length} komponenter · ${S.nodes.filter(n=>n.contextMap.fastighet===p.name).length} sensorer</div></div>`; }).join('')}</div>`;
+};
+
+V.komponenter = () => {
+  const list = S.comps.filter(c => (UI.prop === 'alla' || c.prop === UI.prop) && (UI.cat === 'alla' || c.cat === UI.cat)).map(c => ({c, r: risk(c)})).sort((a, b) => b.r.total - a.r.total);
+  return `<div class="head"><div><h1>Komponenter</h1><p>Husets journal. Varje komponent har sin historik, sina sensorer och en QR-kod för hyresgäster.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="f-prop" data-change="prop" style="width:auto"><option value="alla">Alla fastigheter</option>${PROPS.map(p=>`<option value="${p.id}" ${UI.prop===p.id?'selected':''}>${p.name}</option>`).join('')}</select>
+      <select id="f-cat" data-change="cat" style="width:auto"><option value="alla">Alla kategorier</option>${CATS.map(c=>`<option ${UI.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+    </div></div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>Risk</th><th>Komponent</th><th>Plats</th><th>Ålder / livslängd</th><th>Sensorer</th><th>Driftform</th><th>Status</th></tr></thead>
+    <tbody>${list.map(({c, r}) => `<tr class="click" data-act="go" data-arg="k-${c.id}">
+      <td><div class="score s-${level(r.total)}" style="width:36px;height:36px;font-size:.95rem">${r.total}</div></td>
+      <td><b>${esc(c.name)}</b><div class="muted" style="font-size:12px">${esc(c.type)} · ${c.cat}</div></td>
+      <td>${esc(prop(c.prop).name)}<div class="muted" style="font-size:12px">${esc(c.place)}</div></td>
+      <td style="min-width:130px"><div class="num" style="font-size:12px">${r.age} / ${r.l} år</div><div class="bar"><i style="width:${Math.min(100, r.age / r.l * 100)}%;background:var(--${r.age >= r.l ? 'crit' : r.age / r.l > .8 ? 'warn' : 'ok'})"></i></div></td>
+      <td>${c.nodes.map(k => spark(node(k), 90, 26)).join('') || '<span class="muted">–</span>'}</td>
+      <td><span class="chip ${S.drift[c.cat]==='ent'?'acc':''}">${S.drift[c.cat] === 'egen' ? 'Egen' : 'Entreprenör'}</span></td>
+      <td>${pill(r.total)}</td></tr>`).join('')}</tbody></table></div></div>`;
+};
+
+V.komponent = (id) => {
+  const c = comp(id); if (!c) return '<p>Hittar inte komponenten.</p>';
+  const r = risk(c), t = TYPES[c.type];
+  const wos = S.wos.filter(w => w.comp === id), reps = S.reports.filter(x => x.comp === id);
+  const tl = [];
+  reps.forEach(x => tl.push({d:x.date, cls:'tenant', h:`Hyresgäst lgh ${x.apt}: ${x.issue}`, b:`${x.text || ''} <span class="chip">${x.status}</span>`}));
+  wos.forEach(w => { tl.push({d:w.created, cls:'wo', h:`${w.id} skapad: ${w.title}`, b:`Källa: ${w.source} · ${w.assignee}`});
+    if (w.done) tl.push({d:w.done, cls:'wo', h:`${w.id} klar`, b:`${w.cost ? kr(w.cost) : ''}${w.docData?.material ? ' · Material: ' + esc(w.docData.material) : ''}${w.docData?.comment ? ' · ' + esc(w.docData.comment) : ''}${w.docData?.photo ? `<div><img class="photo-prev" src="${w.docData.photo}" alt="Foto från åtgärd"></div>` : ''}`}); });
+  c.nodes.forEach(k => { const n = node(k); if (nodeScore(n) > 8) tl.push({d:TODAY, cls:'sensor', h:`Sensortrend: ${n.name}`, b:`${last(n)} ${n.unit}, upp från ${n.hist[n.hist.length-15]} ${n.unit} för 14 dagar sedan`}); });
+  S.scans.forEach(sc => sc.findings.filter(f => f.comp === id).forEach(f => tl.push({d:sc.date, cls:'sensor', h:`Inspektion ${sc.id}: ${f.t}`, b:`${esc(f.d)} · Klass ${f.sev}`})));
+  S.insp.filter(b => b.comp === id).forEach(b => tl.push({d:b.date, cls:'inst', h:`${b.type}: protokoll ${b.id}`, b:`${esc(b.by)} · ${b.notes.length} anmärkningar · <span class="mono">${esc(b.file)}</span> · nästa ${b.next}`}));
+  tl.push({d:`${c.inst}-06-01`, cls:'inst', h:`Installerad: ${c.fabrikat}`, b:`Utförare: ${c.ent}${c.garanti ? ' · garanti t.o.m. ' + c.garanti : ''}`});
+  tl.sort((a, b) => b.d.localeCompare(a.d));
+  const openWo = wos.find(w => w.status !== 'Klar');
+  return `<div class="head"><div><a href="#komponenter" class="muted">← Komponenter</a><h1 style="margin-top:6px">${esc(c.name)}</h1><p>${esc(prop(c.prop).name)} · ${esc(c.place)} · ${c.cat}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${openWo ? `<button class="btn" data-act="go" data-arg="arbetsorder" data-hl="${openWo.id}">Visa ${openWo.id}</button>` : `<button class="btn pri" data-act="newWO" data-arg="${c.id}">Skapa arbetsorder</button>`}</div></div>
+  <div class="grid g-side">
+    <div class="grid">
+      <div class="card"><div class="card-head"><h2>Riskpoäng</h2>${pill(r.total)}</div>
+        <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+          <div class="score s-${level(r.total)}" style="width:84px;height:84px;font-size:2rem;border-radius:16px">${r.total}</div>
+          <div class="breakdown" style="flex:1;min-width:220px">
+            ${[['Ålder', r.a, 54, `${r.age} av ${r.l} år`], ['Sensorer', r.s, 35, c.nodes.length ? c.nodes.map(k=>node(k).name).join(', ') : 'ingen sensor'], ['Hyresgäster', r.r, 30, `${openReports(c).length} öppna rapporter`]]
+              .map(([l, v, m, s]) => `<div class="bd"><span>${l}</span><div><div class="bar"><i style="width:${v / m * 100}%;background:var(--accent)"></i></div><div class="muted" style="font-size:11px">${esc(s)}</div></div><b class="num" style="text-align:right">${v}</b></div>`).join('')}
+          </div></div></div>
+      ${c.nodes.map(k => { const n = node(k); return `<div class="card"><div class="card-head"><h2>${esc(n.name)}</h2><span class="chip acc">Yggio · ${n.deviceModelName}</span></div>${bigChart(n)}</div>`; }).join('')}
+      <div class="card"><h2>Journal</h2><div class="timeline">${tl.map(e => `<div class="tl ${e.cls}"><time>${dShort(e.d)}${e.d.slice(0,4) !== String(YEAR) ? ' ' + e.d.slice(0,4) : ''}</time><div><b>${esc(e.h)}</b></div><div class="muted" style="font-size:13px">${e.b}</div></div>`).join('')}</div></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>Fakta</h2><div class="facts">
+        <div><span class="label">Fabrikat</span>${esc(c.fabrikat)}</div><div><span class="label">Installerad</span>${c.inst}</div>
+        <div><span class="label">Livslängd mall</span>${t ? t.mall : '–'} år</div><div><span class="label">Verklig (egen statistik)</span>${t ? t.verklig + ' år' : '–'}${t && t.n ? ` <span class="muted">(n=${t.n})</span>` : ''}</div>
+        <div><span class="label">Garanti</span>${c.garanti ? (c.garanti >= YEAR ? `t.o.m. ${c.garanti} <span class="pill p-ok">gäller</span>` : `gick ut ${c.garanti}`) : '–'}</div>
+        <div><span class="label">Ersättningskostnad</span>${kr(c.cost)}</div>
+        <div><span class="label">Driftform</span>${S.drift[c.cat] === 'egen' ? 'Egen drift' : 'Entreprenör'}</div><div><span class="label">Utförare</span>${esc(who(c.cat))}</div>
+        ${c.qr ? `<div><span class="label">QR-kod</span><span class="mono">${c.qr}</span></div>` : ''}
+        <div><span class="label">Planerat byte</span>${planYear(c)}</div>
+      </div></div>
+      ${t && c.type.includes('FM-200') ? insightFM() : ''}
+    </div>
+  </div>`;
+};
+
+V.arbetsorder = () => {
+  const cols = ['Ny','Tilldelad','Pågår','Klar'];
+  const list = S.wos.filter(w => (UI.woFilter === 'alla' || w.exec === UI.woFilter) && (w.status !== 'Klar' || w.done >= '2026-10-01'));
+  return `<div class="head"><div><h1>Arbetsordrar</h1><p>Skapas från sensorlarm, hyresgästrapporter, mönster och underhållsplanen. Utföraren styrs av vald driftform.</p></div>
+    <div class="seg" role="group" aria-label="Filtrera utförare">${[['alla','Alla'],['egen','Egen drift'],['ent','Entreprenör']].map(([k,l]) => `<button class="${UI.woFilter===k?'on':''}" data-act="woFilter" data-arg="${k}">${l}</button>`).join('')}</div></div>
+  <div class="kanban">${cols.map(s => { const ws = list.filter(w => w.status === s); return `<div class="col"><h3><span>${s}</span><span class="muted num">${ws.length}</span></h3>
+    ${ws.map(w => { const c = comp(w.comp); return `<div class="wo ${UI.hl === w.id ? 'hl' : ''}" id="wo-${w.id}">
+      <div class="meta"><span class="mono muted">${w.id}</span><span class="chip ${w.kind==='akut'?'':'acc'}" style="${w.kind==='akut'?'background:var(--crit-soft);color:var(--crit)':''}">${w.kind === 'akut' ? 'Akut' : 'Förebyggande'}</span><span class="chip">${esc(w.source)}</span></div>
+      <div class="t">${esc(w.title)}</div>
+      <div class="who"><a href="#k-${c.id}">${esc(c.name)}</a> · ${esc(prop(c.prop).name)}</div>
+      <div class="who">${w.exec === 'egen' ? '👷' : '🏢'} ${esc(w.assignee)}</div>
+      ${w.status === 'Klar' ? `<div class="who">${w.cost ? kr(w.cost) + ' · ' : ''}${w.doc ? '<span style="color:var(--ok)">Dokumenterad</span>' : '<span style="color:var(--warn)">Dokumentation saknas</span>'}</div>` : `<div class="acts">
+        ${s === 'Ny' ? `<button class="btn sm" data-act="woMove" data-arg="${w.id}|Tilldelad">Tilldela</button>` : ''}
+        ${s === 'Tilldelad' ? `<button class="btn sm" data-act="woMove" data-arg="${w.id}|Pågår">Starta</button>` : ''}
+        <button class="btn sm pri" data-act="woDone" data-arg="${w.id}">Klarrapportera</button></div>`}
+    </div>`; }).join('')}</div>`; }).join('')}</div>`;
+};
+
+V.yggio = () => {
+  const n = node(UI.node);
+  const raw = {_id:n._id, name:n.name, deviceModelName:n.deviceModelName, devEui:n.devEui, [n.metric]:last(n), batteryLevel:n.batteryLevel, rssi:n.rssi, reportedAt:S.lastSync.toISOString(), contextMap:n.contextMap};
+  return `<div class="head"><div><h1>Sensorer via Yggio</h1><p>Kåkkollen läser noder och mätvärden från Yggio och kopplar dem till komponenter via <span class="mono">contextMap.komponent</span>.</p></div>
+    ${LIVE.mode ? `<span class="pill p-ok">Live · ${LIVE.mode === 'backend' ? 'via backend' : 'direkt'}</span>` : '<span class="pill p-warn">Demodata</span>'}</div>
+  <div class="grid g-side">
+    <div class="card"><div class="card-head"><h2>IoT-noder</h2><span class="muted num">${S.nodes.length} noder · senast synk ${S.lastSync.toTimeString().slice(0,8)}</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Nod</th><th>Värde</th><th>30 dagar</th><th class="r">Batteri</th><th class="r">RSSI</th><th>Komponent</th></tr></thead><tbody>
+      ${S.nodes.map(x => `<tr class="click" data-act="node" data-arg="${x.key}" style="${x.key===UI.node?'background:var(--accent-soft)':''}">
+        <td><b>${esc(x.name)}</b><div class="mono muted">${x.deviceModelName}</div></td>
+        <td class="num"><span class="pill p-${nodeLevel(x)}">${last(x)} ${x.unit}</span></td>
+        <td>${spark(x)}</td><td class="r num">${x.batteryLevel} %</td><td class="r num">${x.rssi}</td>
+        <td><a href="#k-${x.contextMap.komponent}">${esc(comp(x.contextMap.komponent).name)}</a><div class="muted" style="font-size:12px">${esc(x.contextMap.fastighet)}${x.contextMap.lgh ? ', lgh ' + x.contextMap.lgh : ''}</div></td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="grid" style="align-content:start">
+      ${liveCard()}
+      <div class="card"><h2>API-logg</h2><div class="log" id="apilog">${S.log.slice(0, 14).map(l => `<div><span class="muted">${l.t}</span> <span class="m">${l.m}</span> ${esc(l.p)} <span class="muted">${l.s}</span></div>`).join('')}</div></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="card-head"><h2>${esc(n.name)}</h2><span class="pill p-${nodeLevel(n)}">${last(n)} ${n.unit}</span></div>${bigChart(n)}</div>
+    <div class="card"><div class="card-head"><h2>Rådata från Yggio</h2><span class="mono muted">GET /api/iotnodes/${n._id.slice(-6)}</span></div><div class="json">${esc(JSON.stringify(raw, null, 2))}</div></div>
+  </div>`;
+};
+
+V.hyresgast = () => {
+  const T = UI.tenant, c = comp('C1');
+  const mine = S.reports.filter(r => r.apt === '1102');
+  let body = '';
+  if (T.tab === 'mina') {
+    body = `<h3>Mina ärenden</h3>${mine.length ? mine.map(r => `<div class="app-card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(r.issue)}</b><span class="mono muted">${r.id}</span></div>
+      <div class="muted" style="font-size:12px;margin-bottom:8px">${esc(comp(r.comp).name)} · ${dShort(r.date)}</div>
+      <div class="steps-mini">${['Mottaget','Arbetsorder skapad','Åtgärdat'].map((s, i) => `<div class="${['Mottaget','Arbetsorder skapad','Åtgärdat'].indexOf(r.status) >= i ? 'done' : ''}"><i></i>${s}</div>`).join('')}</div>
+      ${r.thanks ? '<p style="margin-top:10px;color:var(--ok);font-weight:600">Tack! Din rapport ledde till ett åtgärdat fel innan det blev en vattenskada.</p>' : ''}</div>`).join('') : '<p class="muted">Inga ärenden ännu.</p>'}`;
+  } else if (T.step === 'home') {
+    body = `<div><div class="muted" style="font-size:12px">Storgatan 12 · lgh 1102</div><h2 style="font-size:1.4rem">Hej Sara!</h2></div>
+      <button class="big-btn" data-act="tScan">▣ Skanna QR-kod</button>
+      <p class="muted" style="font-size:12px;text-align:center">QR-koder sitter på blandare, element, ventiler och i tvättstugan.</p>
+      <div class="app-card"><b>Ser du något konstigt?</b><p class="muted" style="font-size:13px">Droppande kran, fläckar, lukt eller ljud. Små tecken hjälper oss att laga innan det blir stora skador.</p></div>
+      <div class="app-card"><span class="label">Från hyresvärden</span><p style="font-size:13px;margin-top:4px">Stamspolning i trapphus A 3 december kl 8–12.</p></div>`;
+  } else if (T.step === 'scan') {
+    body = `<div class="viewfinder">${qrSvg()}</div><p class="muted" style="text-align:center">Rikta kameran mot QR-koden…</p>`;
+  } else if (T.step === 'form') {
+    body = `<div class="app-card"><span class="label">Du skannade</span><div style="font-weight:600;font-size:15px">${esc(c.name)}</div><div class="muted" style="font-size:12px">Badrum · lgh 1102 · ${c.qr}</div></div>
+      <div><b>Vad har du märkt?</b><div class="issues" style="margin-top:8px">${['Droppar','Läcker','Låter','Fläck/fukt','Luktar','Annat'].map(i => `<button class="${T.issue===i?'on':''}" data-act="tIssue" data-arg="${i}">${i}</button>`).join('')}</div></div>
+      <div class="field"><label for="t-text">Beskriv gärna (valfritt)</label><textarea id="t-text" rows="2" data-input="tText">${esc(T.text)}</textarea></div>
+      <div class="field"><label for="t-photo">Foto (valfritt)</label><input id="t-photo" type="file" accept="image/*" data-change="tPhoto">${T.photo ? `<img class="photo-prev" src="${T.photo}" alt="Ditt foto">` : ''}</div>
+      <button class="big-btn" data-act="tSend" ${T.issue ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>Skicka</button>`;
+  } else if (T.step === 'sent') {
+    const r = S.reports.find(x => x.id === T.lastId);
+    body = `<div style="text-align:center;padding-top:20px"><div style="font-size:42px;color:var(--ok)">✓</div><h2>Tack!</h2><p class="muted">Ärende <span class="mono">${r.id}</span> är skickat.</p></div>
+      <div class="app-card steps-mini">${['Mottaget','Arbetsorder skapad','Åtgärdat'].map((s, i) => `<div class="${['Mottaget','Arbetsorder skapad','Åtgärdat'].indexOf(r.status) >= i ? 'done' : ''}"><i></i>${s}</div>`).join('')}</div>
+      <button class="btn" data-act="tHome">Till startsidan</button>`;
+  }
+  const sysEvents = S.events.filter(e => e.comp === 'C1').slice(0, 8);
+  return `<div class="head"><div><h1>Hyresgästappen</h1><p>Felanmälan med QR-kod. Rapporten hamnar direkt på rätt komponent och påverkar riskpoängen.</p></div></div>
+  <div class="tenant-wrap">
+    <div class="phone"><div class="screen"><div class="screen-top"><span>${nowT()}</span><span>Bostadsappen</span></div>
+      <div class="screen-body">${body}</div>
+      <div class="screen-tabs"><button class="${T.tab==='ny'?'on':''}" data-act="tTab" data-arg="ny">Ny anmälan</button><button class="${T.tab==='mina'?'on':''}" data-act="tTab" data-arg="mina">Mina ärenden (${mine.length})</button></div></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>Det här händer i Kåkkollen</h2>
+        ${sysEvents.length ? `<div class="feed">${sysEvents.map(e => `<div class="ev"><time>${esc(e.t)}</time><div><span class="k k-${e.kind}">${{sensor:'Sensor',tenant:'Hyresgäst',wo:'Arbetsorder',sys:'System'}[e.kind]}</span>${esc(e.text)}</div></div>`).join('')}</div>` : '<p class="muted">Inga händelser än.</p>'}
+      </div>
+      <div class="card"><div class="card-head"><h2>Tvättställsblandare 1102</h2>${pill(risk(c).total)}</div>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="score s-${level(risk(c).total)}" style="width:60px;height:60px;font-size:1.4rem">${risk(c).total}</div>
+        <div>${spark(node('n1'), 200, 44)}<div class="muted" style="font-size:12px">Fuktsensor under tvättstället, 30 dagar</div></div></div>
+        <div style="margin-top:12px"><a href="#k-C1">Öppna komponenten →</a></div></div>
+    </div>
+  </div>`;
+};
+
+function planYear(c){
+  if (S.bulkPlanned && c.type === 'Tvättställsblandare FM-200') return 2027;
+  const y = c.inst + life(c);
+  return Math.max(2027, y);
+}
+function stats(){
+  const done = S.wos.filter(w => w.status === 'Klar' && w.done && w.done.startsWith('2026'));
+  const akut = done.filter(w => w.kind === 'akut').reduce((s, w) => s + (w.cost || 0), 0);
+  const plan = done.filter(w => w.kind !== 'akut').reduce((s, w) => s + (w.cost || 0), 0);
+  return {akut, plan, akutShare: akut / Math.max(1, akut + plan), done};
+}
+function planData(){
+  const years = [2027, 2028, 2029, 2030, 2031];
+  const d = years.map(y => ({y, cats: Object.fromEntries(CATS.map(c => [c, 0])), items: []}));
+  S.comps.forEach(c => {
+    const y = planYear(c); const row = d.find(r => r.y === y); if (!row) return;
+    let cost = c.cost;
+    if (S.bulkPlanned && c.type === 'Tvättställsblandare FM-200') cost = c.cost * .85;
+    row.cats[c.cat] += cost; row.items.push({c, cost});
+  });
+  return d;
+}
+
+V.budget = () => {
+  const st = stats(), pd = planData();
+  const drift = 395000;
+  const plan27 = Object.values(pd[0].cats).reduce((a, b) => a + b, 0);
+  const akutRes = st.akut * .6, forebygg = 60000, drift27 = drift * 1.03;
+  const overdue = pd[0].items.filter(i => i.c.inst + life(i.c) < 2027).reduce((a, i) => a + i.cost, 0);
+  const total27 = plan27 + akutRes + forebygg + drift27, total26 = st.akut + st.plan + drift;
+  // plan chart
+  const w = 640, h = 250, pl = 56, pb = 28, pt = 14, bw = 64;
+  const totals = pd.map(r => Object.values(r.cats).reduce((a, b) => a + b, 0));
+  const max = Math.ceil(Math.max(...totals) / 100000) * 100000 || 100000;
+  const y = v => pt + (1 - v / max) * (h - pt - pb);
+  let bars = '';
+  pd.forEach((r, i) => { const x = pl + 20 + i * ((w - pl - 40) / 5); let acc = 0;
+    CATS.forEach(c => { const v = r.cats[c]; if (!v) return; bars += `<rect x="${x}" y="${y(acc + v)}" width="${bw}" height="${y(acc) - y(acc + v)}" fill="${CAT_COL[c]}"><title>${c} ${r.y}: ${kr(v)}</title></rect>`; acc += v; });
+    bars += `<text x="${x + bw/2}" y="${h - 8}" text-anchor="middle">${r.y}</text><text x="${x + bw/2}" y="${y(acc) - 6}" text-anchor="middle" style="fill:var(--fg);font-weight:600">${fmt.format(Math.round(acc/1000))} tkr</text>`; });
+  let grid = ''; for (let k = 0; k <= 4; k++) { const v = max * k / 4; grid += `<line x1="${pl}" x2="${w - 8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${fmt.format(v / 1000)} tkr</text>`; }
+  const share = [{y:'2024', v:.82}, {y:'2025', v:.78}, {y:'2026', v:st.akutShare}, {y:'2027 mål', v:.40}];
+  const typeRows = Object.entries(TYPES).filter(([, t]) => t.n >= 2 && t.verklig !== t.mall);
+  return `<div class="head"><div><h1>Statistik och budget</h1><p>Underhållsplan och budgetförslag räknas fram ur det som faktiskt hänt i husen: arbetsordrar, kostnader och verklig livslängd.</p></div>
+    <button class="btn pri" data-act="csv">Kopiera budget som CSV</button></div>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Utfall 2026</div><div class="v">${fmt.format(Math.round(total26/1000))} tkr</div><div class="s">underhåll + drift</div></div>
+    <div class="kpi crit"><div class="label">Akut 2026</div><div class="v">${fmt.format(Math.round(st.akut/1000))} tkr</div><div class="s">${Math.round(st.akutShare*100)} % av underhåll</div></div>
+    <div class="kpi"><div class="label">Planerat 2026</div><div class="v">${fmt.format(Math.round(st.plan/1000))} tkr</div><div class="s">${st.done.filter(w=>w.kind!=='akut').length} arbetsordrar</div></div>
+    <div class="kpi"><div class="label">Budgetförslag 2027</div><div class="v">${fmt.format(Math.round(total27/1000))} tkr</div><div class="s">varav eftersatt ${fmt.format(Math.round(overdue/1000))} tkr</div></div>
+    <div class="kpi"><div class="label">Dyraste händelse</div><div class="v">186 tkr</div><div class="s">vattenskada lgh 1308</div></div>
+  </div>
+  <div class="grid" style="margin-bottom:16px">${insightFM()}</div>
+  <div class="grid g-side">
+    <div class="card"><div class="card-head"><h2>Underhållsplan 2027–2031</h2><div class="legend">${CATS.map(c => `<span><i style="background:${CAT_COL[c]}"></i>${c}</span>`).join('')}</div></div>
+      <div class="svgwrap"><svg viewBox="0 0 ${w} ${h}" width="100%" style="min-width:480px" role="img" aria-label="Planerat underhåll per år och kategori">${grid}${bars}</svg></div>
+      <p class="muted" style="font-size:12px;margin-top:8px">Bytesår = installationsår + verklig livslängd från egen statistik. Försenade åtgärder läggs på 2027.</p></div>
+    <div class="card"><h2>Budgetförslag 2027</h2><div class="tbl-wrap"><table><tbody>
+      <tr><td>Planerat underhåll (plan 2027)</td><td class="r num">${kr(plan27)}</td></tr>
+      <tr><td class="muted" style="padding-left:22px">varav eftersatt, ikapp en gång</td><td class="r num muted">${kr(overdue)}</td></tr>
+      <tr><td>Förebyggande åtgärder från larm</td><td class="r num">${kr(forebygg)}</td></tr>
+      <tr><td>Akutreserv <span class="muted">(utfall 2026 × 0,6)</span></td><td class="r num">${kr(akutRes)}</td></tr>
+      <tr><td>Löpande drift <span class="muted">(+3 %)</span></td><td class="r num">${kr(drift27)}</td></tr>
+      <tr><td><b>Totalt</b></td><td class="r num"><b>${kr(total27)}</b></td></tr>
+      <tr><td class="muted">Utfall 2026</td><td class="r num muted">${kr(total26)}</td></tr>
+    </tbody></table></div>
+    <h3 style="margin-top:16px">Åtgärder i plan 2027</h3>
+    <div style="font-size:13px;margin-top:6px">${pd[0].items.sort((a,b)=>b.cost-a.cost).map(i => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)"><a href="#k-${i.c.id}">${esc(i.c.name)} <span class="muted">${esc(i.c.place)}</span></a><span class="num">${kr(i.cost)}</span></div>`).join('')}</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Andel akut underhåll</h2>
+      <div class="grid" style="gap:10px">${share.map(s => `<div class="bd" style="grid-template-columns:80px minmax(0,1fr) 44px"><span>${s.y}</span><div class="bar" style="height:12px"><i style="width:${s.v*100}%;background:var(--${s.y.includes('mål') ? 'ok' : 'crit'})"></i></div><b class="num" style="text-align:right">${Math.round(s.v*100)} %</b></div>`).join('')}</div>
+      <p class="muted" style="font-size:12px;margin-top:10px">Kåkkollens effektmått: andelen akuta åtgärder ska ner när fel fångas tidigt. 2024–2025 importerade från tidigare förvaltare.</p></div>
+    <div class="card"><h2>Verklig livslängd mot mall</h2><div class="tbl-wrap"><table><thead><tr><th>Komponenttyp</th><th class="r">Mall</th><th class="r">Verklig</th><th class="r">Underlag</th><th></th></tr></thead><tbody>
+      ${typeRows.map(([k, t]) => `<tr><td>${esc(k)}</td><td class="r num">${t.mall} år</td><td class="r num"><b>${t.verklig} år</b></td><td class="r num muted">${t.n} st</td><td><span class="pill p-${t.verklig < t.mall ? 'warn' : 'ok'}">${t.verklig < t.mall ? 'Kortare' : 'Längre'}</span></td></tr>`).join('')}
+    </tbody></table></div><p class="muted" style="font-size:12px;margin-top:8px">Ger även underlag för avskrivningstider enligt komponentansatsen i K3.</p></div>
+  </div>`;
+};
+
+V.driftform = () => {
+  const done = S.wos.filter(w => w.status === 'Klar');
+  const by = {};
+  done.forEach(w => { const k = w.assignee; by[k] = by[k] || {n:0, resp:0, doc:0, cost:0, comps:{}}; const b = by[k]; b.n++; b.resp += w.resp || 0; b.doc += w.doc ? 1 : 0; b.cost += w.cost || 0; b.comps[w.comp] = (b.comps[w.comp] || 0) + 1; });
+  return `<div class="head"><div><h1>Driftform</h1><p>Välj per kategori om ni sköter driften själva eller lägger ut den. Larm och arbetsordrar går automatiskt till rätt utförare. Datan ägs alltid av fastighetsägaren.</p></div></div>
+  <div class="grid g-side">
+    <div class="card"><h2>Vem utför arbetet?</h2><div class="tbl-wrap"><table><thead><tr><th>Kategori</th><th>Driftform</th><th>Utförare</th></tr></thead><tbody>
+      ${CATS.map(c => `<tr><td><b>${c}</b></td><td><div class="seg">${[['egen','Egen drift'],['ent','Entreprenör']].map(([k,l]) => `<button class="${S.drift[c]===k?'on':''}" data-act="drift" data-arg="${c}|${k}">${l}</button>`).join('')}</div></td><td>${esc(who(c))}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="muted" style="font-size:12px;margin-top:10px">Byter ni entreprenör följer husets journal med fastigheten. Nya ordrar går till ny utförare, historiken finns kvar.</p></div>
+    <div class="card"><h2>Så fungerar det</h2><div class="grid" style="gap:12px;font-size:13px">
+      <div><b>Egen drift</b><p class="muted">Fastighetsskötaren får larm och arbetsordrar i appen, utför och dokumenterar med foto.</p></div>
+      <div><b>Entreprenör</b><p class="muted">Entreprenören får ordern direkt, klarrapporterar med material och foto. Ni ser status och godkänner.</p></div>
+      <div><b>Blandat</b><p class="muted">Vanligast för små bolag: yttre skötsel själva, VVS, el och ventilation ute.</p></div></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="card-head"><h2>Uppföljning av utförare 2026</h2><span class="label">Följ upp utan att vara specialist</span></div><div class="tbl-wrap"><table>
+    <thead><tr><th>Utförare</th><th class="r">Utförda</th><th class="r">Snitt svarstid</th><th class="r">Dokumentationsgrad</th><th class="r">Återkommande fel</th><th class="r">Fakturerat</th></tr></thead><tbody>
+    ${Object.entries(by).map(([k, b]) => { const rep = Object.values(b.comps).filter(v => v > 1).length; const dg = b.doc / b.n; return `<tr><td><b>${esc(k)}</b></td><td class="r num">${b.n}</td><td class="r num">${Math.round(b.resp / b.n)} h</td>
+      <td class="r"><span class="pill p-${dg >= .9 ? 'ok' : dg >= .7 ? 'warn' : 'crit'}">${Math.round(dg * 100)} %</span></td><td class="r num">${rep ? `<span style="color:var(--warn);font-weight:600">${rep}</span>` : 0}</td><td class="r num">${kr(b.cost)}</td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+};
+
+// ───────────────────────── Router & render ─────────────────────────
+function route(){
+  const h = (location.hash || '#oversikt').slice(1);
+  if (h.startsWith('k-')) return {v:'komponent', id:h.slice(2)};
+  return {v: V[h] ? h : 'oversikt'};
+}
+function render(){
+  const r = route(); UI.view = r.v;
+  document.getElementById('view').innerHTML = r.v === 'komponent' ? V.komponent(r.id) : V[r.v]();
+  const crit = S.comps.filter(c => level(risk(c).total) === 'crit').length;
+  const openWo = S.wos.filter(w => w.status !== 'Klar').length;
+  document.getElementById('navlinks').innerHTML = NAV.map(([k, l]) => `<a href="#${k}" class="${(UI.view === k || (k === 'komponenter' && UI.view === 'komponent')) ? 'on' : ''}">${l}${k === 'akut' ? `<span class="count">${buildAcute().filter(i => !i.wo && i.score >= 70).length || ''}</span>`.replace('<span class="count"></span>','') : ''}${k === 'komponenter' && crit ? `<span class="count">${crit}</span>` : ''}${k === 'arbetsorder' ? `<span class="count" style="background:var(--accent);color:var(--on-accent)">${openWo}</span>` : ''}</a>`).join('');
+  renderSync(); renderGuide();
+  if (UI.hl) { const el = document.getElementById('wo-' + UI.hl); if (el) el.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+}
+function renderSync(){
+  document.getElementById('sync').innerHTML = `<div><span class="dot" style="${LIVE.mode ? '' : 'background:#e5a540'}"></span><b>${LIVE.mode ? 'Yggio live' : 'Yggio: demodata'}</b></div><div>${LIVE.mode ? LIVE.matched + ' noder kopplade' : S.nodes.length + ' simulerade noder'} · synk ${S.lastSync.toTimeString().slice(0,8)}</div><div style="font-size:11px">${LIVE.mode ? (LIVE.mode === 'backend' ? 'Via Kåkkollens backend' : 'Direkt mot ' + esc(LIVE.url)) : 'Inga riktiga mätvärden'}</div>`;
+}
+window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 3400); }
+function go(h){ if (location.hash === '#' + h) render(); else location.hash = h; }
+
+// ───────────────────────── Modaler ─────────────────────────
+function openDone(id){
+  const w = S.wos.find(x => x.id === id), c = comp(w.comp), isMixer = /blandare/i.test(c.name);
+  document.getElementById('modal').innerHTML = `<div class="modal-bg" data-act="bgClose"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div><span class="mono muted">${w.id} · ${esc(w.assignee)}</span><h2 id="mt">Klarrapportera</h2><p class="muted">${esc(w.title)}</p></div>
+    <div class="field"><label for="d-mat">Material / fabrikat</label>${isMixer ? `<select id="d-mat"><option>Tvättställsblandare Nordic 2 (keramisk)</option><option>Tvättställsblandare FM-200</option></select>` : `<input id="d-mat" type="text" placeholder="t.ex. avfuktare, rörtyp">`}</div>
+    <div class="field"><label for="d-cost">Kostnad (kr)</label><input id="d-cost" type="number" value="${isMixer ? 3200 : 12000}"></div>
+    <div class="field"><label for="d-com">Kommentar</label><textarea id="d-com" rows="2">${isMixer ? 'Gammal blandare hade spricka i kartusch, fukt i bänkskåp. Bytt innan läckage.' : ''}</textarea></div>
+    <div class="field"><label for="d-photo">Foto</label><input id="d-photo" type="file" accept="image/*"><img id="d-prev" class="photo-prev" alt="" hidden></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="closeModal">Avbryt</button><button class="btn pri" data-act="saveDone" data-arg="${id}">Spara och stäng order</button></div>
+  </div></div>`;
+  document.getElementById('d-photo').addEventListener('change', e => readImg(e.target.files[0], url => { const p = document.getElementById('d-prev'); p.src = url; p.hidden = false; }));
+}
+function openNewWO(cid){
+  const c = comp(cid);
+  document.getElementById('modal').innerHTML = `<div class="modal-bg" data-act="bgClose"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt2">
+    <h2 id="mt2">Ny arbetsorder</h2><p class="muted">${esc(c.name)} · ${esc(prop(c.prop).name)}, ${esc(c.place)}</p>
+    <div class="field"><label for="n-title">Beskrivning</label><input id="n-title" type="text" value="Kontroll av ${esc(c.name.toLowerCase())}"></div>
+    <p>Går till: <b>${esc(who(c.cat))}</b> <span class="chip">${S.drift[c.cat] === 'egen' ? 'Egen drift' : 'Entreprenör'}</span></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="closeModal">Avbryt</button><button class="btn pri" data-act="saveNew" data-arg="${cid}">Skicka order</button></div></div></div>`;
+}
+function readImg(file, cb){ if (!file) return; const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(file); }
+
+// ───────────────────────── Demoguide ─────────────────────────
+const GUIDE = [
+  {h:'1. Hyresgästen märker något', p:'Sara i lgh 1102 ser att kranen droppar. Hon skannar QR-koden på blandaren och skickar en rapport på 20 sekunder.', run(){ UI.tenant = {...UI.tenant, tab:'ny', step:'form', issue:'Droppar', text:'Droppar från kranen, lite fuktigt i skåpet.'}; go('hyresgast'); }, cta:'Skicka rapporten', act(){ if (UI.tenant.step === 'form') doSend(); }},
+  {h:'2. Sensorn såg det först', p:'Fuktsensorn under tvättstället har visat stigande fukt i 18 dagar. Datan kommer från Yggio och är kopplad till komponenten.', run(){ if (UI.tenant.step === 'form') doSend(true); UI.node = 'n1'; go('yggio'); }},
+  {h:'3. Två svaga signaler blir en stark', p:'Ålder (11 år, verklig livslängd 11), fukttrend och hyresgästrapport ger tillsammans hög riskpoäng. Arbetsorder skapades automatiskt.', run(){ go('k-C1'); }},
+  {h:'4. Ordern går till rätt utförare', p:'VVS är utlagt på entreprenör, så ordern gick direkt till VVS-Partner Syd AB. Byt driftform under Driftform så går nästa order till egen personal.', run(){ const w = S.wos.find(x => x.comp === 'C1' && x.status !== 'Klar'); UI.hl = w && w.id; go('arbetsorder'); }},
+  {h:'5. Åtgärdat och dokumenterat', p:'Entreprenören byter blandaren och klarrapporterar med material, kostnad och foto. Allt hamnar i husets journal, och Sara får ett tack.', run(){ const w = S.wos.find(x => x.comp === 'C1' && x.status !== 'Klar'); if (w) { go('arbetsorder'); setTimeout(() => openDone(w.id), 50); } else go('k-C1'); }},
+  {h:'6. Samordna: ett tillfälle på taket', p:'Takbesiktningen förfaller i mars. Kåkkollen föreslår att rengöring, rännor och huvar görs samtidigt, med en skylift och en utryckning.', run(){ document.getElementById('modal').innerHTML = ''; go('besiktningar'); }, cta:'Samordna taket', act(){ if (!S.coord[0].done) ACT.coord('S1'); }},
+  {h:'7. Statistiken gör nästa års budget', p:'FM-200 håller 11 år, inte 15. Lägg ett samlat byte i plan 2027 och se budgetförslaget räknas om.', run(){ go('budget'); }, cta:'Lägg samlat byte i plan', act(){ if (!S.bulkPlanned) { S.bulkPlanned = true; toast(`Samlat byte av ${S.comps.filter(c=>c.type==='Tvättställsblandare FM-200').length} blandare lagt i plan 2027 (−15 %)`); render(); } }},
+];
+let G = null;
+function renderGuide(){
+  const el = document.getElementById('guide');
+  if (G === null) { el.innerHTML = ''; return; }
+  const s = GUIDE[G];
+  el.innerHTML = `<div class="guide" role="region" aria-label="Demoscenario"><div class="dots">${GUIDE.map((_, i) => `<i class="${i <= G ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="row"><b>${s.h}</b><button class="btn sm" data-act="guideClose" aria-label="Stäng demo">✕</button></div><p class="muted" style="font-size:13px">${s.p}</p>
+    <div class="row"><button class="btn sm" data-act="guidePrev" ${G === 0 ? 'disabled' : ''}>Föregående</button>
+    <div style="display:flex;gap:6px">${s.cta ? `<button class="btn sm" data-act="guideCta">${s.cta}</button>` : ''}${G < GUIDE.length - 1 ? `<button class="btn sm pri" data-act="guideNext">Nästa</button>` : `<button class="btn sm pri" data-act="guideClose">Klar</button>`}</div></div></div>`;
+}
+function guideTo(i){ G = i; if (i !== 4) document.getElementById('modal').innerHTML = ''; GUIDE[i].run(); renderGuide(); }
+
+function doSend(silent){
+  const T = UI.tenant;
+  const r = submitReport(T.issue, T.text, T.photo);
+  UI.tenant = {step:'sent', tab:'ny', issue:null, text:'', photo:null, lastId:r.id};
+  if (!silent) toast(r.wo ? `${r.id} mottaget. Riskpoäng ${risk(comp('C1')).total}, arbetsorder ${r.wo} skapad` : `${r.id} mottaget`);
+  render();
+}
+
+// ───────────────────────── Händelser ─────────────────────────
+const ACT = {
+  go(a, el){ if (el.dataset.hl) UI.hl = el.dataset.hl; go(a); },
+  node(a){ UI.node = a; render(); },
+  woFilter(a){ UI.woFilter = a; render(); },
+  woMove(a){ const [id, s] = a.split('|'); const w = S.wos.find(x => x.id === id); w.status = s; if (s === 'Pågår' && w.resp == null) w.resp = 12; addEvent('wo', `${id}: ${s.toLowerCase()} av ${w.assignee}`, w.comp); render(); },
+  woDone(a){ openDone(a); },
+  saveDone(id){
+    const mat = document.getElementById('d-mat').value, cost = +document.getElementById('d-cost').value || 0, com = document.getElementById('d-com').value, prev = document.getElementById('d-prev');
+    completeWO(id, {material:mat, cost, comment:com, photo: prev.hidden ? null : prev.src});
+    document.getElementById('modal').innerHTML = ''; toast(`${id} klar. Journalen uppdaterad, hyresgästen har fått återkoppling`); render();
+  },
+  newWO(cid){ openNewWO(cid); },
+  saveNew(cid){ const c = comp(cid); const w = createWO({title: document.getElementById('n-title').value || 'Kontroll', comp: cid, source:'Manuell', kind:'planerat'}); document.getElementById('modal').innerHTML = ''; toast(`${w.id} skickad till ${w.assignee}`); render(); },
+  bgClose(a, el, e){ if (e.target === el) document.getElementById('modal').innerHTML = ''; },
+  closeModal(){ document.getElementById('modal').innerHTML = ''; },
+  drift(a){ const [c, k] = a.split('|'); S.drift[c] = k; addEvent('sys', `Driftform ${c}: ${k === 'egen' ? 'egen drift' : 'entreprenör (' + ENT[c] + ')'}`); toast(`${c}: nya ordrar går till ${who(c)}`); render(); },
+  coord(id){
+    const c = S.coord.find(x => x.id === id);
+    const target = {S1:'C6', S2:'C1', S3:'C8'}[id];
+    const w = createWO({title: c.title + ' (' + c.items.length + ' åtgärder)', comp: target, source:'Samordning', kind:'planerat'});
+    w.created = TODAY; c.done = true; c.wo = w.id;
+    if (id === 'S1') S.insp.find(b => b.id === 'B-311').notes[0].wo = w.id;
+    if (id === 'S3') S.insp.find(b => b.id === 'B-305').notes.forEach(n => n.wo = n.wo || w.id);
+    toast(`${w.id}: ${c.items.length} åtgärder samordnade, sparar ${kr(c.separate - c.combined)}`); render();
+  },
+  scanWO(a){
+    const [sid, i] = a.split('|'); const sc = S.scans.find(x => x.id === sid); const f = sc.findings[+i];
+    const w = createWO({title: f.t, comp: f.comp, source:'Inspektion ' + sc.id, kind:'planerat'}); f.wo = w.id;
+    toast(`${w.id} skapad från skanningsfynd och skickad till ${w.assignee}`); render();
+  },
+  noteWO(a){
+    const [bid, i] = a.split('|'); const b = S.insp.find(x => x.id === bid); const n = b.notes[+i];
+    const cid = b.comp || S.comps.find(c => c.prop === b.prop).id;
+    const w = createWO({title: n.t, comp: cid, source:'Besiktning ' + b.id, kind:'planerat'}); n.wo = w.id;
+    toast(`${w.id} skapad från anmärkning och skickad till ${w.assignee}`); render();
+  },
+  akutMore(){ UI.akutN += 3; render(); },
+  akutLess(){ UI.akutN = 3; render(); window.scrollTo(0, 0); },
+  budTab(a){ UI.budTab = a; render(); },
+  budRegen(){ genBudget(); toast('Budgetposter uppdaterade från underhållsplan, Akut, besiktningar och samordning'); render(); },
+  budAddIns(id){ const ins = UI._inspel[id]; BUDG.extra.push({id:'ins-' + id, src:'Inspel från utfall 2026', title:ins.t, prop:ins.prop, cat:ins.cat, amount:ins.amount, q:'Q1'}); genBudget(); toast('Tillagd som budgetpost i input 2027'); render(); },
+  budCsv(){ if (!BUDG.items) genBudget(); const T = budgetTotals();
+    const rows = [['Post','Källa','Fastighet','Kategori','Kvartal','Belopp']].concat(T.inc.map(i => [i.title, i.src, prop(i.prop).name, i.cat, i.q, i.amount]), [['Löpande drift','Avtal','Alla','','Q1-Q4', Math.round(T.drift)], ['Akutreserv','Antagande','Alla','','Q1-Q4', Math.round(T.reserve)]]);
+    const txt = rows.map(r => r.map(v => String(v).includes(';') ? '"' + v + '"' : v).join(';')).join('\n');
+    navigator.clipboard?.writeText(txt).then(() => toast('Budget 2027 kopierad som CSV'), () => toast('Kunde inte kopiera. Webbläsaren nekade urklipp.')); },
+  liveOff(){ location.reload(); },
+  levTab(a){ UI.levTab = a; render(); },
+  useSupp(a){ const [name, c] = a.split('|'); ENT[c] = name; S.drift[c] = 'ent'; addEvent('sys', `${name} är nu utförare för ${c}`); toast(`Nya ordrar inom ${c} går till ${name}`); render(); },
+  addSupp(){ const name = document.getElementById('s-name').value.trim(), c = document.getElementById('s-cat').value, contact = document.getElementById('s-contact').value.trim();
+    if (!name) { toast('Skriv företagets namn först'); return; }
+    SUPP.push({name, cats:[c], contact: contact || '–', phone:'', own:true, avtal:'Nytt'}); toast(`${name} tillagd som leverantör för ${c}`); render(); },
+  addSvc(id){ const t = CATALOG.find(x => x.id === id); MY_SERVICES.add(id);
+    if (!SUPP.some(s => s.name === t.by)) SUPP.push({name:t.by, cats:[t.cat], contact:'via portalen', phone:'', own:false, avtal:t.price});
+    toast(`${t.name} tillagd i dina tjänster`); render(); },
+  orderSvc(id){ const t = CATALOG.find(x => x.id === id); const pid = document.getElementById('ord-' + id).value; const cid = t.comp[pid];
+    const w = createWO({title:t.name + ', ' + prop(pid).name, comp:cid, source:'Portal', kind:'planerat'}); w.assignee = t.by; w.exec = 'ent';
+    S.events[0].text = `${w.id} beställd via portalen hos ${t.by}`; toast(`${w.id}: ${t.name} beställd hos ${t.by}`); render(); },
+  bulk(){ S.bulkPlanned = true; toast(`Samlat byte av ${S.comps.filter(c=>c.type==='Tvättställsblandare FM-200').length} blandare lagt i plan 2027 (−15 % samordningsrabatt)`); render(); },
+  csv(){
+    const pd = planData(), st = stats();
+    const rows = [['Post','Belopp 2027 (kr)'], ['Planerat underhåll', Math.round(Object.values(pd[0].cats).reduce((a,b)=>a+b,0))], ['Förebyggande åtgärder', 60000], ['Akutreserv', Math.round(st.akut*.6)], ['Löpande drift', Math.round(395000*1.03)]];
+    const txt = rows.map(r => r.join(';')).join('\n');
+    navigator.clipboard?.writeText(txt).then(() => toast('Budgeten kopierad som CSV'), () => toast('Kunde inte kopiera. Webbläsaren nekade urklipp.'));
+  },
+  tScan(){ UI.tenant.step = 'scan'; render(); setTimeout(() => { if (UI.tenant.step === 'scan') { UI.tenant.step = 'form'; render(); } }, 1300); },
+  tIssue(a){ UI.tenant.issue = a; render(); },
+  tSend(){ if (UI.tenant.issue) doSend(); },
+  tHome(){ UI.tenant.step = 'home'; render(); },
+  tTab(a){ UI.tenant.tab = a; if (a === 'ny' && UI.tenant.step === 'sent') UI.tenant.step = 'home'; render(); },
+  guideStart(){ guideTo(0); },
+  guideNext(){ if (G < GUIDE.length - 1) guideTo(G + 1); },
+  guidePrev(){ if (G > 0) guideTo(G - 1); },
+  guideCta(){ GUIDE[G].act && GUIDE[G].act(); },
+  guideClose(){ G = null; UI.hl = null; renderGuide(); },
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; if (el.tagName === 'A') e.preventDefault(); ACT[el.dataset.act]?.(el.dataset.arg, el, e); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.risk-row,tr.click')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape') document.getElementById('modal').innerHTML = ''; });
+document.addEventListener('change', e => {
+  const k = e.target.dataset.change; if (!k) return;
+  const bi = BUDG.items && BUDG.items.find(i => i.id === e.target.dataset.id);
+  if (k === 'budInc' && bi) { bi.include = e.target.checked; render(); }
+  if (k === 'budAmt' && bi) { bi.amount = Math.max(0, +e.target.value || 0); render(); }
+  if (k === 'budQ' && bi) { bi.q = e.target.value; render(); }
+  if (k === 'budIdx') { BUDG.idx = +e.target.value || 0; render(); }
+  if (k === 'budRes') { BUDG.res = +e.target.value || 0; render(); }
+  if (k === 'prop' || k === 'cat') { UI[k] = e.target.value; render(); }
+  if (k === 'insp' && e.target.files[0]) {
+    const f = e.target.files[0];
+    S.insp.unshift({id:'B-' + (320 + S.insp.length), type:'Brandskyddskontroll (SBA)', prop:'P1', comp:null, by:'Uppladdat', date:TODAY, next:'2027-11-26', interval:'1 år', file:f.name, notes:[
+      {t:'Branddörr trapphus A stänger inte helt', sev:'A', wo:null}, {t:'Utrymningsskylt saknar belysning plan 3', sev:'B', wo:null}]});
+    addEvent('sys', `Protokoll ${f.name} inläst, 2 anmärkningar hittade`); toast('Protokollet inläst. 2 anmärkningar hittade (demo: tolkningen är fejkad)'); render();
+  }
+  if (k === 'tPhoto') readImg(e.target.files[0], url => { UI.tenant.photo = url; render(); });
+});
+document.addEventListener('input', e => { if (e.target.dataset.input === 'tText') UI.tenant.text = e.target.value; });
+
+// ───────────────────────── Fejkad Yggio-polling ─────────────────────────
+function tick(){
+  if (LIVE.mode) { if (Date.now() - LIVE.last >= LIVE.every) liveTick(); return; }
+  const now = new Date(); S.lastSync = now;
+  const changed = S.nodes.filter(() => Math.random() < .4);
+  changed.forEach(n => { const i = n.hist.length - 1; const noise = (Math.random() - .5) * (n.crit * .02); n.hist[i] = Math.max(0, Math.round((n.hist[i] + noise) * 10) / 10); });
+  S.log.unshift({t: now.toTimeString().slice(0,8), m:'GET', p:`/api/iotnodes?updatedSince=${new Date(now - 5000).toISOString().slice(11,19)}`, s:`200 · ${changed.length} noder`});
+  if (S.log.length > 40) S.log.pop();
+  renderSync();
+  safeRerender();
+}
+function safeRerender(){ const busy = document.activeElement?.closest('#view input, #view textarea, #view select') || document.getElementById('modal').innerHTML || (!LIVE.mode && UI.view !== 'yggio'); if (!busy && UI.view !== 'hyresgast') { const y = window.scrollY; render(); window.scrollTo(0, y); } else renderSync(); }
+(function seedLog(){ const base = Date.now(); for (let i = 6; i > 0; i--) { const t = new Date(base - i * 5000); S.log.unshift({t:t.toTimeString().slice(0,8), m:'GET', p:'/api/iotnodes?updatedSince=…', s:`200 · ${Math.floor(Math.random()*4)} noder`}); }
+  S.log.push({t:new Date(base - 40000).toTimeString().slice(0,8), m:'SUB', p:'yggio/output/v2/kakkollen/#', s:'MQTT ansluten'}); S.log.push({t:new Date(base - 41000).toTimeString().slice(0,8), m:'POST', p:'/auth/local', s:'200 · token'}); })();
+
+// ───────── Live-koppling mot Yggio (backend eller direkt) ─────────
+const LIVE = {mode:null, url:'', token:null, err:null, last:0, every:15000, matched:0, unmatched:[], authPath:'/api/auth/local', nodesPath:'/api/iotnodes'};
+const LMETRICS = [{key:'floodAlarm',unit:'larm',warn:50,crit:100},{key:'flood',unit:'larm',warn:50,crit:100},{key:'moisture',unit:'%',warn:35,crit:60},{key:'relativeHumidity',unit:'% RF',warn:70,crit:85},{key:'humidity',unit:'% RF',warn:70,crit:85},{key:'nightFlow',unit:'l/h',warn:10,crit:20},{key:'fillLevel',unit:'%',warn:70,crit:90},{key:'level',unit:'cm',warn:30,crit:40},{key:'temperature',unit:'°C',warn:24,crit:30}];
+let LMAP = {};
+fetch('mapping.json').then(r => r.ok ? r.json() : {}).then(m => { LMAP = m; }).catch(() => {});
+function lpick(n, k){ const v = n[k] ?? n.value?.[k] ?? n.values?.[k]; if (typeof v === 'boolean') return v ? 100 : 0; return typeof v === 'number' ? v : (v !== undefined && v !== '' && !isNaN(+v) ? +v : undefined); }
+function lnorm(raw){ const c = {...(raw.contextMap || {}), ...(LMAP[raw._id] || {})};
+  const m = (c.metric && lpick(raw, c.metric) !== undefined) ? (LMETRICS.find(x => x.key === c.metric) || {key:c.metric, unit:'', warn:0, crit:1}) : LMETRICS.find(x => lpick(raw, x.key) !== undefined);
+  return {_id:raw._id, name:c.label || raw.name || raw._id, deviceModelName:raw.deviceModelName || '', devEui:raw.devEui || '', komponent:c.komponent || null, fastighet:c.fastighet || null, lgh:c.lgh || null, metric:m?.key, unit:m?.unit || '', warn:+(c.warn ?? m?.warn ?? 0), crit:+(c.crit ?? m?.crit ?? 1), value:m ? lpick(raw, m.key) : null, batteryLevel:lpick(raw,'batteryLevel') ?? lpick(raw,'battery') ?? null, rssi:lpick(raw,'rssi') ?? null, reportedAt:raw.reportedAt || raw.updatedAt || new Date().toISOString()}; }
+function liveApply(list){
+  LIVE.matched = 0; LIVE.unmatched = [];
+  list.forEach(n => {
+    if (n.value == null) { LIVE.unmatched.push(n.name + ' (inget känt mätvärde)'); return; }
+    const c = n.komponent && comp(n.komponent);
+    if (!c) { LIVE.unmatched.push(n.name + (n.komponent ? ` (okänd komponent ${n.komponent})` : ' (saknar contextMap.komponent)')); return; }
+    let node = S.nodes.find(x => x._id === n._id) || S.nodes.find(x => x.contextMap.komponent === n.komponent && !x.live);
+    if (!node) { node = {key:'y' + S.nodes.length, hist:Array(30).fill(n.value), contextMap:{}}; S.nodes.push(node); if (!c.nodes.includes(node.key)) c.nodes.push(node.key); }
+    if (!node.live) node.hist = Array(30).fill(n.value);
+    if (node.reportedAt !== n.reportedAt) { node.hist.shift(); node.hist.push(Math.round(n.value * 10) / 10); }
+    Object.assign(node, {_id:n._id, name:n.name, deviceModelName:n.deviceModelName, devEui:n.devEui, metric:n.metric, unit:n.unit, warn:n.warn, crit:n.crit || 1, batteryLevel:n.batteryLevel ?? '–', rssi:n.rssi ?? '–', reportedAt:n.reportedAt, live:true, contextMap:{fastighet:n.fastighet || prop(c.prop).name, lgh:n.lgh, komponent:n.komponent}});
+    LIVE.matched++;
+  });
+  S.nodes = S.nodes.filter(x => x.live);
+  S.comps.forEach(c => { c.nodes = c.nodes.filter(k => S.nodes.some(x => x.key === k)); });
+  if (!S.nodes.some(x => x.key === UI.node) && S.nodes[0]) UI.node = S.nodes[0].key;
+}
+async function liveTick(){
+  LIVE.last = Date.now();
+  const t0 = new Date().toTimeString().slice(0,8);
+  try {
+    let list;
+    if (LIVE.mode === 'backend') { const r = await fetch('api/nodes'); S.log.unshift({t:t0, m:'GET', p:'/api/nodes (backend)', s:r.status}); if (!r.ok) throw new Error('Backend svarade ' + r.status); list = await r.json(); }
+    else {
+      let r = await fetch(LIVE.url + LIVE.nodesPath, {headers:{Authorization:'Bearer ' + LIVE.token}});
+      S.log.unshift({t:t0, m:'GET', p:LIVE.nodesPath, s:r.status});
+      if (r.status === 401) throw new Error('Inloggningen har gått ut. Logga in igen.');
+      if (!r.ok) throw new Error('Yggio svarade ' + r.status);
+      const body = await r.json(); const all = (Array.isArray(body) ? body : (body.items || body.data || [])).map(lnorm); list = all.filter(n => n.komponent); LIVE.total = all.length;
+    }
+    liveApply(list); S.lastSync = new Date(); LIVE.err = null;
+  } catch (e) { LIVE.err = corsHint(e); }
+  safeRerender();
+}
+function corsHint(e){ return e instanceof TypeError ? 'Webbläsaren fick inget svar. Troligen tillåter Yggio inte anrop från den här adressen (CORS). Använd backend:en i stället.' : e.message; }
+async function liveDirect(){
+  const url = document.getElementById('y-url').value.trim().replace(/\/$/, ''), user = document.getElementById('y-user').value, pass = document.getElementById('y-pass').value;
+  LIVE.authPath = document.getElementById('y-auth').value.trim() || LIVE.authPath; LIVE.nodesPath = document.getElementById('y-nodes').value.trim() || LIVE.nodesPath;
+  LIVE.err = 'Loggar in…'; render();
+  try {
+    const r = await fetch(url + LIVE.authPath, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:user, password:pass})});
+    S.log.unshift({t:new Date().toTimeString().slice(0,8), m:'POST', p:LIVE.authPath, s:r.status});
+    if (!r.ok) throw new Error(`Inloggningen misslyckades (${r.status}). Kontrollera användare, lösenord och sökväg.`);
+    const b = await r.json(); LIVE.token = b.token || b.access_token; if (!LIVE.token) throw new Error('Inloggningen gav inget token.');
+    LIVE.url = url; LIVE.mode = 'direct'; LIVE.err = null; await liveTick(); toast('Ansluten direkt till Yggio');
+  } catch (e) { LIVE.err = corsHint(e); render(); }
+}
+function liveCard(){
+  return `<div class="card"><div class="card-head"><h2>Anslutning</h2>${LIVE.mode ? `<button class="btn sm" data-act="liveOff">Koppla från</button>` : ''}</div>
+    ${LIVE.mode ? `<div class="facts"><div><span class="label">Läge</span>${LIVE.mode === 'backend' ? 'Via Kåkkollens backend' : 'Direkt från webbläsaren'}</div><div><span class="label">Server</span><span class="mono">${esc(LIVE.mode === 'backend' ? (LIVE.backendUrl || 'backend') : LIVE.url)}</span></div>
+      <div><span class="label">Kopplade noder</span>${LIVE.matched}${LIVE.total ? ` av ${LIVE.total} i Yggio` : ''}</div><div><span class="label">Hämtning</span>var ${LIVE.every / 1000}:e s</div></div>
+      ${LIVE.unmatched.length ? `<p class="muted" style="font-size:12px;margin-top:10px">Ej kopplade (${LIVE.unmatched.length}): ${LIVE.unmatched.slice(0, 6).map(esc).join(', ')}${LIVE.unmatched.length > 6 ? '…' : ''}. Sätt <span class="mono">contextMap.komponent</span> i Yggio till ett komponent-id, till exempel C1.</p>` : ''}`
+    : `<p class="muted" style="font-size:13px;margin-bottom:10px">Visar demodata. Logga in mot er Yggio-testmiljö. Lösenordet skickas bara till Yggio, och token sparas bara i minnet i den här fliken.</p>
+      <form class="grid" style="gap:8px" onsubmit="event.preventDefault();liveDirect()">
+        <div class="field"><label for="y-url">Yggio-adress</label><input id="y-url" type="text" placeholder="https://…" value="${esc(LIVE.url)}"></div>
+        <div class="grid g2" style="gap:8px"><div class="field"><label for="y-user">Användare</label><input id="y-user" type="text" autocomplete="username"></div><div class="field"><label for="y-pass">Lösenord</label><input id="y-pass" type="password" autocomplete="current-password" style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%"></div></div>
+        <div class="grid g2" style="gap:8px"><div class="field"><label for="y-auth">Inloggningssökväg</label><input id="y-auth" type="text" value="${esc(LIVE.authPath)}"></div><div class="field"><label for="y-nodes">Nodsökväg</label><input id="y-nodes" type="text" value="${esc(LIVE.nodesPath)}"></div></div>
+        <button class="btn pri" type="submit">Anslut direkt</button></form>`}
+    ${LIVE.err ? `<p style="color:var(--${LIVE.err === 'Loggar in…' ? 'muted' : 'crit'});font-size:13px;margin-top:10px">${esc(LIVE.err)}</p>` : ''}</div>`;
+}
+(async function detectBackend(){
+  try { const r = await fetch('api/status'); if (!r.ok) return; const st = await r.json(); LIVE.mode = 'backend'; LIVE.backendUrl = st.mode === 'mock' ? 'simulerad Yggio (YGGIO_MOCK=1)' : st.yggioUrl; await liveTick(); toast('Hämtar sensordata via backend'); } catch (e) {}
+})();
+setInterval(tick, 5000);
+render();
+</script>
+
+</body>
+</html>

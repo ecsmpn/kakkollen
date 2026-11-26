@@ -1,0 +1,8 @@
+{
+  "_info": "Kopplar Yggio-noder till komponenter i Kåkkollen. Nyckel = nodens _id. metric = vilket fält som ska användas. warn/crit är valfria.",
+  "6707063422a62e0cf1713ced": { "komponent": "C1",  "metric": "relativeHumidity", "lgh": "1102", "label": "Fukt – tvättställ 1102" },
+  "6707046622a62e0cf1713cd4": { "komponent": "C2",  "metric": "fillLevel", "label": "Nivå – avloppsbrunn stam B" },
+  "67e3b39c0109e1cab6c8b539": { "komponent": "C3",  "metric": "relativeHumidity", "label": "Luftfukt – krypgrund" },
+  "6707075022a62e0cf1713d03": { "komponent": "C5",  "metric": "floodAlarm", "lgh": "1305", "label": "Läcka – diskmaskin 1305" },
+  "69304d3daba1c57f7762a2ce": { "komponent": "C13", "metric": "relativeHumidity", "lgh": "1203", "label": "Luftfukt – badrum 1203" }
+}
