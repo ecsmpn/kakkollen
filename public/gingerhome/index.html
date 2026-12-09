@@ -4,28 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Gingerhome</title>
-<meta name="claude:search" content="A playful Christmas smart home app for a gingerbread house, drawn as a snowy night scene. Toggle a fireplace that glows in the windows, Christmas tree lights, a Santa alarm, a reindeer scarer, snow warnings, advent candles and northern lights, order a Santa sleigh visit down the chimney, and play jingle bells or open Christmas music on Spotify. Like a home automation dashboard, in Swedish.">
+<meta name="claude:search" content="A playful Christmas smart home app for a whole gingerbread village, drawn as a snowy night panorama you can drag, zoom and click into. Four gingerbread houses and a train station each have their own pretend devices: fireplace, tree lights, Santa alarm, reindeer scarer, a spinning fan, a chocolate roof that melts, a crane, an elevator, an ice rink and a Christmas express train. Like a home automation dashboard, in Swedish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a jolly office Christmas toy, warm and a bit silly
-   IDEA a real smart home app, installed in the gingerbread house the team built
-   PICTURE the house itself at night in the snow, every device visible and animated on it
+   IDEA a real smart home app, installed in the gingerbread village the team built
+   PICTURE the whole village at night in the snow, a map you walk around and zoom into, every device animated on its house
    COLOUR night sky blue ground, gingerbread brown, icing white, candy colours, Christmas red for alarms, gold for "on"
-   TYPE Baloo 2 (round, like piped icing) + Nunito
-   LAYOUT title and status chips on top, the scene full width, quick actions, device cards, then sensors beside the log; phone stacks */
-:root{color-scheme:dark;--bg:#0f1d3d;--surf:#18295a;--surf2:#223872;--line:#2f4683;--ink:#f7f2e8;--muted:#bfcae4;--gold:#f3c969;--red:#ef4747;--ginger:#c98a52;--ok:#8fdc9a}
+   TYPE Baloo 2 (round, like piped icing) + Nunito, Pacifico for the icing sign
+   LAYOUT title and chips, house tabs, the village map full width, actions, the chosen house's devices, sensors beside the log; phone stacks */
+:root{color-scheme:dark;--bg:#0f1d3d;--surf:#18295a;--surf2:#223872;--line:#2f4683;--ink:#f7f2e8;--muted:#bfcae4;--gold:#f3c969;--red:#ef4747;--ok:#8fdc9a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5vw,50px);font-weight:800}
 h2{font-size:24px;font-weight:800;margin-bottom:12px}
-h3{font-size:19px;font-weight:800}
+h3{font-size:19px;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
 p{margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,32px) max(16px,3vw) 40px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 24px;flex-wrap:wrap;margin-bottom:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 24px;flex-wrap:wrap;margin-bottom:14px}
 .top p{color:var(--muted);margin-top:6px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
@@ -33,21 +33,30 @@ p{margin:0}
 .chip.alert{background:var(--red);border-color:var(--red);color:#fff}
 .chip.alert b{color:#fff}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible,a:focus-visible,.scene:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .snd{background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;min-height:36px}
-.scene{position:relative;aspect-ratio:1000/560;border-radius:22px;overflow:hidden;background:#152a5c;border:1px solid var(--line)}
-.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px}
+.tabs button[aria-current=true]{background:var(--gold);border-color:var(--gold);color:#3b2a06}
+.scene{position:relative;aspect-ratio:2.2/1;border-radius:22px;overflow:hidden;background:#152a5c;border:1px solid var(--line)}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.scene>svg:active{cursor:grabbing}
+.hz{cursor:pointer}
 .banner{position:absolute;left:12px;right:12px;top:12px;display:none;align-items:center;gap:12px;flex-wrap:wrap;background:var(--red);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;box-shadow:0 6px 0 #9e1f24}
 .banner.on{display:flex}
 .banner span{flex:1 1 200px}
 .banner button{background:#fff;color:#a1191f;border:0;border-radius:10px;padding:8px 14px;font-weight:800;min-height:40px}
+.ctrl{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.ctrl button,.back{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(24,41,90,.88);font-weight:800;font-size:22px;line-height:1}
+.back{position:absolute;left:10px;bottom:10px;width:auto;padding:0 14px;font-size:15px;display:none}
+.back.on{display:block}
+.hint{color:var(--muted);font-size:14px;margin-top:8px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 26px}
-.act{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:10px 16px;min-height:48px;font-weight:800;background:var(--surf2);border:1px solid var(--line)}
+.act{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 16px;min-height:48px;font-weight:800;background:var(--surf2);border:1px solid var(--line)}
 .act.big{background:var(--red);border-color:var(--red);color:#fff}
 .act:disabled{opacity:.55;cursor:wait}
 .act svg{width:22px;height:22px;flex:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
-.dev h3{hyphens:auto;overflow-wrap:anywhere}
 .dev{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .dev.wide{grid-column:span 2}
 .dev header{display:flex;align-items:center;gap:12px}
@@ -57,6 +66,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .st{color:var(--muted);font-size:14px;font-weight:700}
 .dev.on .st{color:var(--gold)}
 .dev .sub{color:var(--muted);font-size:15px}
+.sec{margin:22px 0 12px;font-size:20px}
 .sw{position:relative;width:56px;height:32px;border-radius:99px;border:0;background:#33497f;flex:none}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#dfe6f6;transition:transform .2s}
 .sw[aria-checked=true]{background:var(--gold)}
@@ -64,6 +74,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button,.mini{border:1px solid var(--line);background:var(--surf2);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{align-self:flex-start;border:0;background:var(--gold);color:#3b2a06;border-radius:10px;padding:8px 14px;font-weight:800;min-height:40px}
 .meter{height:10px;border-radius:9px;background:#0e1a39;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:9px;background:var(--ok);transition:width .4s}
 .meter.warn i{background:var(--gold)}
@@ -89,11 +100,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .idea ul{margin:0;padding-left:20px;columns:2 300px;column-gap:32px}
 .idea li{margin-bottom:6px;break-inside:avoid}
 .foot{color:var(--muted);font-size:14px;margin-top:22px}
-/* scene */
-.flakes,.smoke,.wfire,.warm,.cand,.aur,.notes,.waves,.gift,.bowl .por{display:none}
-body.snow .flakes,body.fire .smoke,body.fire .wfire,body.fire .warm,body.candles .warm,body.candles .cand,body.aurora .aur,body.music .notes,body.scare .waves,body.gifts .gift,body.grot .bowl .por{display:inline}
+/* scene states */
+.flakes,.smoke,.wfire,.warm,.cand,.aur,.notes,.waves,.gift,.por,.tvg,.tflame,.tglow,.drip,.lamp,.swarm,.plh,#skater{display:none}
+body.on-snow .flakes,body.on-fire .smoke,body.on-fire .wfire,body.on-fire .warm,body.on-candles .warm,body.on-candles .cand,body.on-aurora .aur,body.on-music .notes,body.on-scare .waves,body.on-gifts .gift,body.on-grot .por,body.on-tv .tvg,body.on-camp .tflame,body.on-camp .tglow,body.on-melt .drip,body.on-plat .lamp,body.on-plat .swarm,body.on-path .plh,body.on-rink #skater{display:inline}
 .flake{animation:fall linear infinite}
-@keyframes fall{from{transform:translate(0,-40px)}to{transform:translate(30px,600px)}}
+@keyframes fall{from{transform:translate(0,0)}to{transform:translate(60px,1900px)}}
 .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick .35s ease-in-out infinite alternate}
 .fl.b{animation-duration:.27s}
 .fl.c{animation-duration:.43s}
@@ -103,31 +114,47 @@ body.snow .flakes,body.fire .smoke,body.fire .wfire,body.fire .warm,body.candles
 .puff{transform-box:fill-box;transform-origin:center;animation:puff 3.2s linear infinite}
 @keyframes puff{0%{transform:translate(0,0) scale(.4);opacity:.8}100%{transform:translate(26px,-110px) scale(2.4);opacity:0}}
 .tl{fill:#2d4238}
-body.lights .tl{fill:var(--c);animation:tw 1.6s ease-in-out infinite alternate}
-body.lights.m-warm .tl{fill:#ffe2a3}
-body.lights.m-disco .tl{animation-duration:.22s}
-body.lights.m-disco .cd>circle:first-child{animation:tw .3s steps(2) infinite}
+body.on-lights .tl{fill:var(--c);animation:tw 1.6s ease-in-out infinite alternate}
+body.on-lights.m-warm .tl{fill:#ffe2a3}
+body.on-lights.m-disco .tl{animation-duration:.22s}
+body.on-lights.m-disco #h-ter .cd>circle:first-child{animation:tw .3s steps(2) infinite}
 @keyframes tw{from{opacity:1}to{opacity:.35}}
 .star{fill:#6e6a4e}
-body.lights .star{fill:#ffd84a}
+body.on-lights .star{fill:#ffd84a}
 .cd{transform-box:fill-box;transform-origin:center;transition:transform .35s,opacity .35s}
 .cd.gone{transform:scale(0);opacity:0}
 .bc{fill:#6a2424}
-body.alarming .bc{fill:#ff3b3b;animation:tw .25s steps(2) infinite}
+body.on-alarming .bc{fill:#ff3b3b;animation:tw .25s steps(2) infinite}
 .wave{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.4s linear infinite}
 .wave.w2{animation-delay:-.7s}
 @keyframes wave{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 .aur path{animation:aur 6s ease-in-out infinite alternate}
 .aur path+path{animation-duration:8s}
-@keyframes aur{from{opacity:.25}to{opacity:.7}}
+@keyframes aur{from{opacity:.3}to{opacity:.75}}
 .note{animation:note 2.4s linear infinite;font:700 22px Nunito,sans-serif;fill:#fff}
 @keyframes note{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(30px,-140px);opacity:0}}
+.tvg{animation:tv .18s steps(3) infinite}
+@keyframes tv{0%{opacity:.95}50%{opacity:.6}100%{opacity:.85}}
+.tglow{animation:glow .6s ease-in-out infinite alternate}
+.pl{animation:none}
+body.on-path .pl{animation:tw .7s ease-in-out infinite alternate}
+.sig{opacity:.25}
+body.on-gw .sig{animation:sig 1.5s linear infinite}
+@keyframes sig{0%,100%{opacity:.25}30%{opacity:1}}
+#led{fill:#ff4d4d}
+body.on-gw #led{fill:#5dff8a}
+body.on-sign #signT{stroke:#ffd25e;stroke-width:9;stroke-opacity:.65;paint-order:stroke;animation:sg 1.4s ease-in-out infinite alternate}
+@keyframes sg{to{stroke-opacity:.12}}
+.gl{fill:#2d4a6a}
+body.on-garland .gl{fill:var(--c);animation:tw .5s steps(2) infinite}
+#lift{fill:#7b7458}
+body.on-lift #lift{fill:#ffd25e}
 @media(max-width:760px){.dev.wide{grid-column:auto}.low{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.scene{aspect-ratio:4/3.4}.act{flex:1 1 100%}}
+@media(max-width:700px){.scene{aspect-ratio:1.7/1}.act{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="lights m-color snow candles grot">
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" fill="currentColor"/></symbol>
  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2 6 9h3l-4 6h4l-4 5h14l-4-5h4l-4-6h3z" fill="currentColor"/></symbol>
@@ -139,8 +166,19 @@ body.alarming .bc{fill:#ff3b3b;animation:tw .25s steps(2) infinite}
  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z" fill="currentColor"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
  <symbol id="i-cand" viewBox="0 0 24 24"><path d="M2 20h20L12 9z" fill="currentColor"/><path d="M5 14v-3M8.5 11V8M12 8V4M15.5 11V8M19 14v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
  <symbol id="i-sleigh" viewBox="0 0 24 24"><path d="M3 18h16a3 3 0 0 0 3-3M5 18v-3M15 18v-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M3 6h5l2 5h8l-1 4H5z" fill="currentColor"/></symbol>
- <symbol id="i-candy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/><path d="M8 8a6 6 0 0 1 5-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-candy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/><path d="M8 8a6 6 0 0 1 5-2" stroke="#7a5a10" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
  <symbol id="i-deer" viewBox="0 0 24 24"><ellipse cx="10" cy="15" rx="7" ry="4" fill="currentColor"/><path d="M16 13l2-5M18 8l2-4M18 8l-2-3M5 18v4M9 18v4M12 18v4M15 18v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="19" cy="9" r="2.5" fill="currentColor"/></symbol>
+ <symbol id="i-fan" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12c0-4 2-6 4-5s-1 4-4 5zm0 0c4 0 6 2 5 4s-4-1-5-4zm0 0c0 4-2 6-4 5s1-4 4-5zm0 0c-4 0-6-2-5-4s4 1 5 4z" fill="currentColor"/></symbol>
+ <symbol id="i-ant" viewBox="0 0 24 24"><path d="M12 22V3M6 6h12M8 10h8M10 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-sig" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5" fill="currentColor"/><path d="M6 11a7 7 0 0 1 7 7M6 5a13 13 0 0 1 13 13" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.4 4.6 1.7 7.2L12 17.6 5.7 21.4l1.7-7.2L2 9.6 9 9z" fill="currentColor"/></symbol>
+ <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M12 9v13M8 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 3h10l-2 6H9z" fill="currentColor"/></symbol>
+ <symbol id="i-crane" viewBox="0 0 24 24"><path d="M6 22V4M2 5h20M6 4l-3 1M18 5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="15" y="11" width="6" height="5" rx="1" fill="currentColor"/></symbol>
+ <symbol id="i-lift" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9l3-3 3 3M9 15l3 3 3-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-skate" viewBox="0 0 24 24"><path d="M6 4h5v9h7a2 2 0 0 1 2 2v1H6z" fill="currentColor"/><path d="M4 20h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-train" viewBox="0 0 24 24"><path d="M2 17V8a3 3 0 0 1 3-3h9c4 0 7 4 8 8v4z" fill="currentColor"/><path d="M1 20h22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z" fill="currentColor"/></symbol>
  <symbol id="i-sp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M6.5 9.2c3.8-1.2 8-.9 11.2 1M7 12.4c3.2-.9 6.6-.6 9.3.9M7.5 15.4c2.6-.7 5.2-.4 7.4.8" stroke="#0b2b16" stroke-width="1.7" fill="none" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -148,22 +186,29 @@ body.alarming .bc{fill:#ff3b3b;animation:tw .25s steps(2) infinite}
  <div class="top">
   <div>
    <h1>Smart Gingerhome</h1>
-   <p id="sub">Pepparkakshuset med flygel, takterrass och korkskorsten</p>
+   <p>Pepparkaksbyn: fyra hus, en station och Julexpressen</p>
   </div>
   <div class="chips" id="chips"></div>
  </div>
 
- <div class="scene">
-  <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Pepparkakshuset i snön på natten">
+ <nav class="tabs" id="tabs" aria-label="Hus i byn"></nav>
+
+ <div class="scene" id="scene" tabindex="0" aria-label="Karta över pepparkaksbyn. Dra för att gå runt, plus och minus för att zooma.">
+  <svg id="world" viewBox="-20 -452 2260 1027" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pepparkaksbyn i snön på natten">
    <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1633"/><stop offset="1" stop-color="#2a4c8c"/></linearGradient>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-900" x2="0" y2="470"><stop offset="0" stop-color="#091330"/><stop offset="1" stop-color="#2c5092"/></linearGradient>
     <linearGradient id="aurG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5df2b4" stop-opacity="0"/><stop offset=".6" stop-color="#5df2b4" stop-opacity=".55"/><stop offset="1" stop-color="#7ab8ff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#c9d8f0"/></linearGradient>
+    <linearGradient id="snowG" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="700"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#c3d3ee"/></linearGradient>
+    <linearGradient id="hillG" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="470"><stop offset="0" stop-color="#e6eefa"/><stop offset="1" stop-color="#aebfdf"/></linearGradient>
     <linearGradient id="wallG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cf9058"/><stop offset="1" stop-color="#b77a44"/></linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2f8"/><stop offset="1" stop-color="#9aa6b8"/></linearGradient>
     <radialGradient id="fireG" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#ffd25e"/><stop offset=".5" stop-color="#ff7a26"/><stop offset="1" stop-color="#8a1e0c"/></radialGradient>
     <radialGradient id="warmG" cx=".5" cy=".6" r=".8"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#d9893a"/></radialGradient>
+    <radialGradient id="glowG"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".8"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>
     <pattern id="tiles" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#a9693b"/><path d="M0 10Q7 3 14 10" stroke="#8c532c" stroke-width="1.4" fill="none"/></pattern>
     <pattern id="tilesF" width="12" height="8" patternUnits="userSpaceOnUse"><rect width="12" height="8" fill="#b0703f"/><path d="M0 8Q6 2 12 8" stroke="#8c532c" stroke-width="1.2" fill="none"/></pattern>
+    <pattern id="gridP" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M0 .5H10M.5 0V8" stroke="#9e6436" stroke-width="1" opacity=".45"/></pattern>
+    <pattern id="ice" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#e9f1ff"/><circle cx="4" cy="4" r="3" fill="#2a59c9" opacity=".7"/><circle cx="12" cy="8" r="2.4" fill="#5fa3e8" opacity=".7"/></pattern>
     <g id="deer">
      <path d="M-12 5l-5 12M-6 6l-1 13M8 6l5 12M13 4l9 9" stroke="#5e3920" stroke-width="3.2" stroke-linecap="round"/>
      <ellipse cx="0" cy="0" rx="17" ry="9.5" fill="#8b5a34"/>
@@ -175,137 +220,268 @@ body.alarming .bc{fill:#ff3b3b;animation:tw .25s steps(2) infinite}
      <circle cx="31.5" cy="-17" r="2.4" fill="#2e1d12"/>
      <path d="M-17-3l-5-3" stroke="#f3ead8" stroke-width="3.5" stroke-linecap="round"/>
     </g>
+    <g id="skum"><path d="M-7 0V-22Q-7-33 0-35Q7-33 7-22V0Z" fill="#f6c6d8"/><ellipse cx="0" cy="-23" rx="4.6" ry="4" fill="#fff"/><path d="M-4.5-21q4.5 12 9 0" fill="#fff"/><circle cx="-1.6" cy="-24" r=".9" fill="#8a4a5a"/><circle cx="1.6" cy="-24" r=".9" fill="#8a4a5a"/></g>
+    <g id="flag"><path d="M0 0V-46" stroke="#b67a3e" stroke-width="3" stroke-linecap="round"/><rect x="0" y="-46" width="30" height="20" rx="2" fill="#fff"/><path id="burst" d="" stroke="#1d2a49" stroke-width="1.5" stroke-linecap="round"/></g>
     <clipPath id="chimClip"><rect x="0" y="0" width="1000" height="157"/><rect x="0" y="0" width="623" height="560"/><rect x="653" y="0" width="347" height="560"/></clipPath>
     <g id="clipdefs"></g>
    </defs>
 
-   <rect width="1000" height="560" fill="url(#sky)"/>
+   <!-- world: sky, mountains, hills -->
+   <rect x="-700" y="-1500" width="3700" height="2300" fill="url(#sky)"/>
    <g id="stars"></g>
    <g class="aur">
-    <path d="M0 150C160 40 300 190 480 90S800 20 1000 120V-20H0Z" fill="url(#aurG)"/>
-    <path d="M0 210C200 110 330 230 560 140S850 100 1000 170V40C800 20 640 150 470 110S180 40 0 120Z" fill="url(#aurG)" opacity=".7"/>
+    <path d="M-700 -200C-300 -500 200 -120 700 -380S1600 -480 2100 -260S2700 -320 3000 -300V-900H-700Z" fill="url(#aurG)"/>
+    <path d="M-700 60C-200 -200 300 120 900 -120S1800 -60 2300 -200S2800 -60 3000 -80V-400C2500 -420 2000 -200 1400 -320S400 -280 -700 -160Z" fill="url(#aurG)" opacity=".7"/>
    </g>
-   <circle cx="820" cy="84" r="32" fill="#fff6d8"/>
-   <circle cx="834" cy="74" r="28" fill="#13234a" opacity=".93"/>
-   <path d="M0 430Q180 360 380 420T760 400T1000 410V560H0Z" fill="#9fb4d9" opacity=".55"/>
-   <path d="M0 468Q250 440 500 462T1000 455V560H0Z" fill="url(#snowG)"/>
-   <ellipse cx="560" cy="476" rx="340" ry="16" fill="#9db0d2" opacity=".6"/>
+   <circle cx="1730" cy="84" r="30" fill="#fff6d8"/>
+   <circle cx="1743" cy="74" r="26" fill="#152a59" opacity=".93"/>
+   <path d="M-700 330L-420 190L-180 290L120 160L420 270L760 140L1100 250L1420 150L1800 240L2150 130L2500 250L2800 170L3000 230V700H-700Z" fill="#20407a"/>
+   <path d="M360 470C430 310 520 262 660 260L2260 256C2420 258 2520 330 2640 470Z" fill="url(#hillG)"/>
+   <g id="forest"></g>
 
-   <!-- tree -->
-   <g id="tree">
-    <rect x="166" y="448" width="18" height="30" fill="#6b4226"/>
-    <path d="M175 250 112 350H238Z M175 300 98 405H252Z M175 350 84 462H266Z" fill="#1f6b4a"/>
-    <path d="M175 250 175 350H238Z M175 300 175 405H252Z M175 350 175 462H266Z" fill="#175539"/>
-    <g id="treeSnow" opacity=".3" fill="#eef4ff"><path d="M175 250 150 290Q175 298 200 290Z"/><path d="M124 400q30 8 60 0t60 2l8 3H98Z"/><path d="M110 455q40 7 70 0t80 2l6 5H84Z"/></g>
-    <g id="tlights"></g>
-    <path class="star" d="M175 228l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>
+   <!-- back row: Chokladtornet -->
+   <g id="h-torn" class="hz" data-h="torn" transform="translate(560 -116) scale(.8)">
+    <ellipse cx="290" cy="474" rx="190" ry="12" fill="#9db0d2" opacity=".5"/>
+    <path d="M232 168V40M214 58h36M218 78h28M222 98h20" stroke="#b67a3e" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g fill="#fff"><circle cx="232" cy="58" r="3"/><circle cx="232" cy="78" r="2.6"/><circle cx="246" cy="98" r="2.4"/></g>
+    <rect x="240" y="152" width="120" height="318" fill="url(#wallG)"/>
+    <rect x="240" y="152" width="120" height="318" fill="url(#gridP)"/>
+    <path d="M240 152 300 108 360 152Z" fill="url(#wallG)"/>
+    <path d="M360 152 392 140V458L360 470Z" fill="#a86d3c"/>
+    <path d="M360 152 300 108 332 96 392 140Z" fill="#b98557"/>
+    <g id="tornSpr"></g>
+    <rect x="316" y="84" width="26" height="34" fill="#b77a44"/>
+    <rect x="314" y="80" width="30" height="7" fill="#fff"/>
+    <use href="#flag" x="329" y="80"/>
+    <path d="M226 154 300 104 374 154" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="300" cy="205" r="27" fill="#24140c"/>
+    <circle class="tvg" cx="300" cy="205" r="25" fill="#8fc3ff"/>
+    <path d="M300 178V232M273 205H327" stroke="#b67a3e" stroke-width="4"/>
+    <circle cx="300" cy="205" r="29" stroke="#fff" stroke-width="3" fill="none"/>
+    <g id="tornDots" fill="#fff"></g>
+    <g id="tornCandy"></g>
+    <g fill="#24140c" stroke="#fff" stroke-width="3"><rect x="256" y="318" width="32" height="36" rx="3"/><rect x="312" y="318" width="32" height="36" rx="3"/></g>
+    <path d="M282 470V436a18 18 0 0 1 36 0V470Z" fill="#2a170c"/>
+    <path d="M279 470V436a21 21 0 0 1 42 0V470" stroke="#fff" stroke-width="3" fill="none"/>
+    <rect x="166" y="378" width="76" height="92" fill="url(#wallG)"/>
+    <path d="M160 384 242 322V380H160Z" fill="url(#wallG)"/>
+    <g id="choc"></g>
+    <rect x="174" y="426" width="36" height="36" rx="3" fill="#1c1c1f"/>
+    <circle cx="192" cy="444" r="14" fill="#2c2c31"/>
+    <g id="fanB" fill="#8b8f9c"></g>
+    <circle cx="192" cy="444" r="3.5" fill="#4a4a54"/>
+    <g fill="#55555e"><circle cx="178" cy="430" r="1.5"/><circle cx="206" cy="430" r="1.5"/><circle cx="178" cy="458" r="1.5"/><circle cx="206" cy="458" r="1.5"/></g>
+    <g id="tornPath"></g>
+    <use href="#skum" transform="translate(338 470) scale(1.25)"/>
+    <circle class="tglow" cx="440" cy="458" r="46" fill="url(#glowG)"/>
+    <path d="M396 488 466 452M402 452 472 486M416 492 482 470M380 470 432 492" stroke="#b67a3e" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#2a1a10"><circle cx="462" cy="454" r="3"/><circle cx="406" cy="454" r="3"/><circle cx="428" cy="490" r="3"/></g>
+    <ellipse cx="440" cy="469" rx="15" ry="4" fill="#aab4c4"/>
+    <rect x="425" y="460" width="30" height="9" fill="#e8edf3"/>
+    <ellipse cx="440" cy="460" rx="15" ry="4" fill="#fffbe8"/>
+    <path d="M440 460V454" stroke="#222" stroke-width="1.4"/>
+    <path class="tflame fl" d="M440 456q-6-9 0-21q6 12 0 21z" fill="#ffb02e"/>
    </g>
-   <g class="gift">
-    <rect x="216" y="452" width="30" height="26" rx="3" fill="#e5383b"/><rect x="228" y="452" width="6" height="26" fill="#f3c969"/>
-    <rect x="248" y="460" width="24" height="18" rx="3" fill="#3aa0e0"/><rect x="257" y="460" width="5" height="18" fill="#fff"/>
-    <rect x="200" y="464" width="20" height="14" rx="3" fill="#8bd43f"/><rect x="208" y="464" width="4" height="14" fill="#e5383b"/>
+
+   <!-- back row: Höghuset -->
+   <g id="h-hog" class="hz" data-h="hog" transform="translate(1686 -116) scale(.8)">
+    <ellipse cx="420" cy="476" rx="250" ry="14" fill="#9db0d2" opacity=".5"/>
+    <ellipse cx="545" cy="494" rx="118" ry="24" fill="url(#ice)" stroke="#fff" stroke-width="4"/>
+    <ellipse cx="520" cy="488" rx="50" ry="6" fill="#fff" opacity=".5"/>
+    <g id="skater"><circle cx="0" cy="-26" r="5" fill="#c48650"/><path d="M-5-20h10l2 10-3 1-1-4-1 9h-2l-1-6-1 6h-2l-1-9-1 4-3-1z" fill="#c48650"/><path d="M-5-21h10" stroke="#e5383b" stroke-width="3"/><path d="M-5 0h4M2 0h4" stroke="#dfe6f6" stroke-width="1.6"/><circle cx="1.8" cy="-27" r=".9" fill="#3b2418"/></g>
+    <rect x="260" y="140" width="140" height="330" fill="url(#wallG)"/>
+    <rect x="260" y="140" width="140" height="330" fill="url(#gridP)"/>
+    <path d="M400 140 440 124V454L400 470Z" fill="#a56a3b"/>
+    <g id="siding" stroke="#c08a4c" stroke-width="3"></g>
+    <path d="M404 152 436 139V300L404 313Z" fill="url(#silver)"/>
+    <rect id="lift" x="409" y="280" width="22" height="16" rx="2"/>
+    <path id="garland" d="" stroke="#4aa8e8" stroke-width="2.5" fill="none"/>
+    <g id="garlandL"></g>
+    <rect x="256" y="134" width="148" height="9" rx="2" fill="#9c6034"/>
+    <path d="M256 136H404L444 120" stroke="#fff" stroke-width="3" fill="none"/>
+    <polygon id="crown" fill="#c48650" stroke="#9c6034" stroke-width="2"/>
+    <rect x="356" y="104" width="16" height="30" rx="7" fill="#f6c6d8"/>
+    <path d="M372 134V44M318 64H526M372 44 320 64M372 44 524 64" stroke="#b67a3e" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <rect x="314" y="64" width="20" height="14" rx="2" fill="#5a3a28"/>
+    <line id="cable" x1="460" y1="68" x2="460" y2="150" stroke="#3b2418" stroke-width="1.6"/>
+    <rect id="trolley" x="-7" y="62" width="14" height="7" rx="2" fill="#5a3a28" transform="translate(460 0)"/>
+    <g id="load" transform="translate(460 150)"><circle r="9" fill="#f5d12e"/><ellipse cx="-3" cy="-3" rx="3" ry="1.8" fill="#fff" opacity=".6"/></g>
+    <g id="clock"></g>
+    <line id="hh" x1="330" y1="240" x2="330" y2="218" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <line id="mh" x1="330" y1="240" x2="330" y2="206" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="330" cy="240" r="4" fill="#fff"/>
+    <g fill="#24140c" stroke="#fff" stroke-width="3"><rect x="280" y="338" width="32" height="36" rx="3"/><rect x="348" y="338" width="32" height="36" rx="3"/></g>
+    <path d="M276 392l9 12 9-12 9 12 9-12 9 12 9-12 9 12 9-12 9 12 9-12 9 12" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <path d="M312 470V440a18 18 0 0 1 36 0V470Z" fill="#2a170c" stroke="#fff" stroke-width="3"/>
    </g>
 
-   <!-- gabled wing: back roof plane -->
-   <path d="M600 305 720 200 640 150 520 255Z" fill="url(#tiles)"/>
-   <path d="M600 305 720 200 640 150 520 255Z" id="roofSnow" fill="#f4f8ff" opacity="0"/>
-   <g id="icing" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".92"></g>
-   <g id="roofCandy"></g>
+   <!-- front ground -->
+   <path d="M-700 470Q0 455 600 466T1800 462T3000 468V800H-700Z" fill="url(#snowG)"/>
 
-   <!-- gable front -->
-   <path d="M600 305 720 200 840 305V470H600Z" fill="url(#wallG)"/>
-   <path d="M834 300V470" stroke="#9c6435" stroke-width="10" opacity=".5"/>
-   <path d="M662 340q12-14 24 0t24 0t24 0t24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
-   <g id="gableCandy"></g>
-   <path d="M690 412q8 6 16 0t16 0t16 0t16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
-   <path d="M584 314 720 189 856 314" stroke="#94592f" stroke-width="18" fill="none" stroke-linejoin="round"/>
-   <path d="M584 314 720 189 856 314" stroke="url(#tilesF)" stroke-width="12" fill="none" stroke-linejoin="round"/>
-   <path d="M580 306 720 178 860 306" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-   <path id="gableSnow" d="M578 304 720 172 862 304" stroke="#f4f8ff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0"/>
-   <g fill="#fff"><circle cx="610" cy="304" r="3"/><circle cx="642" cy="276" r="3.5"/><circle cx="676" cy="245" r="2.6"/><circle cx="764" cy="245" r="3"/><circle cx="800" cy="277" r="3.4"/><circle cx="836" cy="300" r="2.8"/></g>
-   <path class="bc" d="M711 178a9 9 0 0 1 18 0Z"/>
-
-   <!-- flat wing -->
-   <rect x="255" y="334" width="345" height="136" fill="url(#wallG)"/>
-   <path d="M600 334V470" stroke="#8f5a30" stroke-width="5" opacity=".6"/>
-   <path d="M245 318H608L592 300H262Z" fill="#8e5530"/>
-   <g id="sprinkles"></g>
-   <rect id="terraceSnow" x="250" y="318" width="355" height="0" rx="6" fill="#f4f8ff"/>
-   <rect x="243" y="316" width="367" height="20" rx="4" fill="#9c6034"/>
-   <g id="backRail" stroke="#b67a3e" stroke-width="4.5" stroke-linecap="round"></g>
-   <rect x="530" y="392" width="44" height="78" rx="4" fill="#7a4626"/>
-   <path d="M530 392h44v78" stroke="#fff" stroke-width="3" fill="none"/>
-   <circle cx="566" cy="432" r="3" fill="#f3c969"/>
-   <circle cx="552" cy="410" r="11" fill="none" stroke="#2f8a4f" stroke-width="6"/><circle cx="552" cy="421" r="3" fill="#e5383b"/>
-   <g id="wins"></g>
-
-   <!-- sleigh, santa, chimney -->
-   <g id="sleigh" transform="translate(-400 0)">
-    <path d="M-34-30C-58-26-60-52-36-56" fill="#6f4a28"/>
-    <circle cx="-38" cy="-42" r="12" fill="#7a5130"/>
-    <path d="M-44-6H30Q44-6 44-18L40-28H-2L-8-38H-44Z" fill="#c8202f"/>
-    <path d="M-44-12H34" stroke="#f3c969" stroke-width="2.5"/>
-    <path d="M-46 0H34Q48 0 48-12M-30 0V-6M18 0V-6" stroke="#e8c26a" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <g id="seat"><ellipse cx="-18" cy="-40" rx="11" ry="12" fill="#d42a33"/>
-    <circle cx="-14" cy="-56" r="7" fill="#f2c7a5"/>
-    <path d="M-21-54q7 14 14 0" fill="#fff"/>
-    <path d="M-21-58q6-14 15-2l-9-5-9 8z" fill="#d42a33"/>
-    <path d="M-22-60q8-9 15-2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="-26" cy="-61" r="3" fill="#fff"/></g>
-    <path d="M-8-44 70-24M-8-44 128-26" stroke="#4a2d18" stroke-width="1.4"/>
-    <use href="#deer" x="78" y="-20"/>
-    <use href="#deer" x="132" y="-24"/>
-    <circle cx="164" cy="-41" r="3.6" fill="#ff3030"/>
+   <!-- front row: Sensative-stationen -->
+   <g id="h-stn" class="hz" data-h="stn">
+    <ellipse cx="470" cy="476" rx="290" ry="14" fill="#9db0d2" opacity=".55"/>
+    <rect x="110" y="466" width="610" height="12" rx="3" fill="url(#tilesF)"/>
+    <path d="M110 466H720" stroke="#fff" stroke-width="2.5"/>
+    <g id="lamps"></g>
+    <path d="M314 470 336 398M328 470 350 398" stroke="#b67a3e" stroke-width="4" stroke-linecap="round"/>
+    <g id="ladder" stroke="#b67a3e" stroke-width="3" stroke-linecap="round"></g>
+    <rect x="330" y="392" width="272" height="78" fill="url(#wallG)"/>
+    <path d="M602 392 640 378V456L602 470Z" fill="#a86d3c"/>
+    <g fill="#24140c" stroke="#fff" stroke-width="3"><rect x="352" y="410" width="40" height="36" rx="3"/><rect x="472" y="410" width="40" height="36" rx="3"/></g>
+    <g class="swarm" fill="url(#warmG)" opacity=".85"><rect x="354" y="412" width="36" height="32" rx="2"/><rect x="474" y="412" width="36" height="32" rx="2"/></g>
+    <rect x="538" y="418" width="32" height="52" rx="3" fill="#7a4626" stroke="#fff" stroke-width="3"/>
+    <g id="stnCandy"></g>
+    <path d="M312 396H622L600 262H334Z" fill="url(#tiles)"/>
+    <path d="M312 396H622L600 262H334Z" stroke="#fff" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <path d="M622 396 600 262 640 378Z" fill="#94592f"/>
+    <g id="stnFlakes" fill="#fff"></g>
+    <text id="signT" x="462" y="352" text-anchor="middle" transform="rotate(-6 462 352)" font-family="Pacifico, cursive" font-size="46" fill="#fff">Sensative</text>
+    <g stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"><path class="sig" d="M530 252A10 10 0 0 1 540 242"/><path class="sig" style="animation-delay:.2s" d="M522 252A18 18 0 0 1 540 234"/><path class="sig" style="animation-delay:.4s" d="M514 252A26 26 0 0 1 540 226"/></g>
+    <rect x="548" y="196" width="40" height="66" fill="url(#wallG)"/>
+    <path d="M542 200 568 170 594 200Z" fill="#9c6034"/>
+    <path d="M542 200 568 170 594 200" stroke="#fff" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+    <path d="M562 180 556 136M567 178 566 130M572 180 578 138M558 182 546 148" stroke="#b67a3e" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="568" cy="222" r="7.5" fill="#8f86e8"/>
+    <circle id="led" cx="568" cy="248" r="4"/>
+    <use href="#skum" transform="translate(608 470) scale(1.3)"/>
+    <use href="#skum" transform="translate(626 462) scale(1.05)"/>
+    <path d="M700 470V420" stroke="#b67a3e" stroke-width="4"/>
+    <rect x="674" y="402" width="52" height="21" rx="3" fill="#c48650" stroke="#fff" stroke-width="2"/>
+    <text x="700" y="418" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="13" fill="#fff">TRACK</text>
+    <path d="M742 474c-8-10-22-2-12 8l12 10 12-10c10-10-4-18-12-8z" fill="#c48650"/>
+    <use href="#skum" transform="translate(742 478)"/>
    </g>
-   <g clip-path="url(#chimClip)">
-    <g id="santa" transform="translate(-200 0)">
-     <rect x="-7" y="-8" width="6" height="8" rx="2" fill="#1b1b1b"/><rect x="1" y="-8" width="6" height="8" rx="2" fill="#1b1b1b"/>
-     <ellipse cx="0" cy="-18" rx="10" ry="12" fill="#d42a33"/>
-     <rect x="-10" y="-17" width="20" height="4" fill="#1b1b1b"/><rect x="-2.5" y="-17.5" width="5" height="5" fill="#f3c969"/>
-     <path d="M-9-24l-6 8M9-24l6 8" stroke="#d42a33" stroke-width="5" stroke-linecap="round"/>
-     <circle cx="0" cy="-34" r="7" fill="#f2c7a5"/>
-     <path d="M-7-32q7 14 14 0" fill="#fff"/>
-     <path d="M-8-37q7-15 16-1l-9-5-7 6z" fill="#d42a33"/>
-     <circle cx="10" cy="-41" r="3" fill="#fff"/>
-     <path d="M-8-37h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+
+   <!-- front row: Terrassvillan -->
+   <g id="h-ter" class="hz" data-h="ter" transform="translate(880 0)">
+    <ellipse cx="560" cy="476" rx="340" ry="16" fill="#9db0d2" opacity=".6"/>
+    <g id="tree">
+     <rect x="166" y="448" width="18" height="30" fill="#6b4226"/>
+     <path d="M175 250 112 350H238Z M175 300 98 405H252Z M175 350 84 462H266Z" fill="#1f6b4a"/>
+     <path d="M175 250 175 350H238Z M175 300 175 405H252Z M175 350 175 462H266Z" fill="#175539"/>
+     <g id="treeSnow" opacity=".3" fill="#eef4ff"><path d="M175 250 150 290Q175 298 200 290Z"/><path d="M124 400q30 8 60 0t60 2l8 3H98Z"/><path d="M110 455q40 7 70 0t80 2l6 5H84Z"/></g>
+     <g id="tlights"></g>
+     <path class="star" d="M175 228l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>
     </g>
+    <g class="gift">
+     <rect x="216" y="452" width="30" height="26" rx="3" fill="#e5383b"/><rect x="228" y="452" width="6" height="26" fill="#f3c969"/>
+     <rect x="248" y="460" width="24" height="18" rx="3" fill="#3aa0e0"/><rect x="257" y="460" width="5" height="18" fill="#fff"/>
+     <rect x="200" y="464" width="20" height="14" rx="3" fill="#8bd43f"/><rect x="208" y="464" width="4" height="14" fill="#e5383b"/>
+    </g>
+    <path d="M600 305 720 200 640 150 520 255Z" fill="url(#tiles)"/>
+    <path d="M600 305 720 200 640 150 520 255Z" id="roofSnow" fill="#f4f8ff" opacity="0"/>
+    <g id="icing" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".92"></g>
+    <g id="roofCandy"></g>
+    <path d="M600 305 720 200 840 305V470H600Z" fill="url(#wallG)"/>
+    <path d="M834 300V470" stroke="#9c6435" stroke-width="10" opacity=".5"/>
+    <path d="M662 340q12-14 24 0t24 0t24 0t24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g id="gableCandy"></g>
+    <path d="M690 412q8 6 16 0t16 0t16 0t16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M584 314 720 189 856 314" stroke="#94592f" stroke-width="18" fill="none" stroke-linejoin="round"/>
+    <path d="M584 314 720 189 856 314" stroke="url(#tilesF)" stroke-width="12" fill="none" stroke-linejoin="round"/>
+    <path d="M580 306 720 178 860 306" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path id="gableSnow" d="M578 304 720 172 862 304" stroke="#f4f8ff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0"/>
+    <g fill="#fff"><circle cx="610" cy="304" r="3"/><circle cx="642" cy="276" r="3.5"/><circle cx="676" cy="245" r="2.6"/><circle cx="764" cy="245" r="3"/><circle cx="800" cy="277" r="3.4"/><circle cx="836" cy="300" r="2.8"/></g>
+    <path class="bc" d="M711 178a9 9 0 0 1 18 0Z"/>
+    <rect x="255" y="334" width="345" height="136" fill="url(#wallG)"/>
+    <path d="M600 334V470" stroke="#8f5a30" stroke-width="5" opacity=".6"/>
+    <path d="M245 318H608L592 300H262Z" fill="#8e5530"/>
+    <g id="sprinkles"></g>
+    <rect id="terraceSnow" x="250" y="318" width="355" height="0" rx="6" fill="#f4f8ff"/>
+    <rect x="243" y="316" width="367" height="20" rx="4" fill="#9c6034"/>
+    <g id="backRail" stroke="#b67a3e" stroke-width="4.5" stroke-linecap="round"></g>
+    <use href="#flag" x="272" y="290"/>
+    <rect x="530" y="392" width="44" height="78" rx="4" fill="#7a4626"/>
+    <path d="M530 392h44v78" stroke="#fff" stroke-width="3" fill="none"/>
+    <circle cx="566" cy="432" r="3" fill="#f3c969"/>
+    <circle cx="552" cy="410" r="11" fill="none" stroke="#2f8a4f" stroke-width="6"/><circle cx="552" cy="421" r="3" fill="#e5383b"/>
+    <g id="wins"></g>
+    <g id="sleigh" transform="translate(-2000 0)">
+     <path d="M-34-30C-58-26-60-52-36-56" fill="#6f4a28"/>
+     <circle cx="-38" cy="-42" r="12" fill="#7a5130"/>
+     <path d="M-44-6H30Q44-6 44-18L40-28H-2L-8-38H-44Z" fill="#c8202f"/>
+     <path d="M-44-12H34" stroke="#f3c969" stroke-width="2.5"/>
+     <path d="M-46 0H34Q48 0 48-12M-30 0V-6M18 0V-6" stroke="#e8c26a" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <g id="seat">
+      <ellipse cx="-18" cy="-40" rx="11" ry="12" fill="#d42a33"/>
+      <circle cx="-14" cy="-56" r="7" fill="#f2c7a5"/>
+      <path d="M-21-54q7 14 14 0" fill="#fff"/>
+      <path d="M-21-58q6-14 15-2l-9-5-9 8z" fill="#d42a33"/>
+      <path d="M-22-60q8-9 15-2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-26" cy="-61" r="3" fill="#fff"/>
+     </g>
+     <path d="M-8-44 70-24M-8-44 128-26" stroke="#4a2d18" stroke-width="1.4"/>
+     <use href="#deer" x="78" y="-20"/>
+     <use href="#deer" x="132" y="-24"/>
+     <circle cx="164" cy="-41" r="3.6" fill="#ff3030"/>
+    </g>
+    <g clip-path="url(#chimClip)">
+     <g id="santa" transform="translate(-200 0)">
+      <rect x="-7" y="-8" width="6" height="8" rx="2" fill="#1b1b1b"/><rect x="1" y="-8" width="6" height="8" rx="2" fill="#1b1b1b"/>
+      <ellipse cx="0" cy="-18" rx="10" ry="12" fill="#d42a33"/>
+      <rect x="-10" y="-17" width="20" height="4" fill="#1b1b1b"/><rect x="-2.5" y="-17.5" width="5" height="5" fill="#f3c969"/>
+      <path d="M-9-24l-6 8M9-24l6 8" stroke="#d42a33" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="0" cy="-34" r="7" fill="#f2c7a5"/>
+      <path d="M-7-32q7 14 14 0" fill="#fff"/>
+      <path d="M-8-37q7-15 16-1l-9-5-7 6z" fill="#d42a33"/>
+      <circle cx="10" cy="-41" r="3" fill="#fff"/>
+      <path d="M-8-37h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+     </g>
+    </g>
+    <g class="smoke" fill="#dfe6f3"><circle class="puff" cx="638" cy="150" r="8"/><circle class="puff" cx="638" cy="150" r="8" style="animation-delay:-1.1s"/><circle class="puff" cx="638" cy="150" r="8" style="animation-delay:-2.2s"/></g>
+    <rect x="624" y="157" width="28" height="56" fill="#c99a5e"/>
+    <path d="M646 157V213" stroke="#a97c44" stroke-width="6"/>
+    <ellipse cx="638" cy="157" rx="14" ry="5" fill="#dcb47e"/>
+    <ellipse cx="638" cy="157" rx="7" ry="2.4" fill="#2a170c"/>
+    <g fill="#8a6234"><circle cx="630" cy="172" r="1.5"/><circle cx="640" cy="186" r="1.8"/><circle cx="632" cy="199" r="1.3"/><circle cx="644" cy="168" r="1.2"/></g>
+    <g id="frontRail" stroke="#b67a3e" stroke-width="5" stroke-linecap="round"></g>
+    <rect x="248" y="320" width="358" height="12" rx="6" fill="#fff"/>
+    <g id="edgeCandy"></g>
+    <path d="M462 470H600L616 494H448Z" fill="url(#tilesF)"/>
+    <g><ellipse cx="480" cy="482" rx="14" ry="4" fill="#5d7fc0"/><path d="M466 480a14 9 0 0 0 28 0Z" fill="#6c8fd2"/><ellipse class="por" cx="480" cy="480" rx="12" ry="3" fill="#fbf3dc"/><circle class="por" cx="483" cy="479" r="1.6" fill="#a8442a"/></g>
+    <g><rect x="852" y="440" width="22" height="30" rx="4" fill="#3c4f7c"/><circle cx="863" cy="451" r="5" fill="#1d2a49"/><circle cx="863" cy="451" r="2" fill="#8fdc9a"/>
+     <g class="waves" fill="none" stroke="#9fe8ff" stroke-width="2.5"><path class="wave" d="M878 438q14 13 0 26"/><path class="wave w2" d="M878 438q14 13 0 26"/></g></g>
+    <g id="ren" transform="translate(2300 470)"><use href="#deer"/></g>
+    <g class="notes"><text class="note" x="712" y="360">&#9834;</text><text class="note" x="330" y="380" style="animation-delay:-.8s">&#9835;</text><text class="note" x="446" y="380" style="animation-delay:-1.6s">&#9834;</text></g>
    </g>
-   <g class="smoke" fill="#dfe6f3"><circle class="puff" cx="638" cy="150" r="8"/><circle class="puff" cx="638" cy="150" r="8" style="animation-delay:-1.1s"/><circle class="puff" cx="638" cy="150" r="8" style="animation-delay:-2.2s"/></g>
-   <rect x="624" y="157" width="28" height="56" fill="#c99a5e"/>
-   <path d="M646 157V213" stroke="#a97c44" stroke-width="6"/>
-   <ellipse cx="638" cy="157" rx="14" ry="5" fill="#dcb47e"/>
-   <ellipse cx="638" cy="157" rx="7" ry="2.4" fill="#2a170c"/>
-   <g fill="#8a6234"><circle cx="630" cy="172" r="1.5"/><circle cx="640" cy="186" r="1.8"/><circle cx="632" cy="199" r="1.3"/><circle cx="644" cy="168" r="1.2"/></g>
-   <g id="frontRail" stroke="#b67a3e" stroke-width="5" stroke-linecap="round"></g>
-   <rect x="248" y="320" width="358" height="12" rx="6" fill="#fff"/>
-   <g id="edgeCandy"></g>
 
-   <!-- porch, bowl, scarer -->
-   <path d="M462 470H600L616 494H448Z" fill="url(#tilesF)"/>
-   <g class="bowl"><ellipse cx="480" cy="482" rx="14" ry="4" fill="#5d7fc0"/><path d="M466 480a14 9 0 0 0 28 0Z" fill="#6c8fd2"/><ellipse class="por" cx="480" cy="480" rx="12" ry="3" fill="#fbf3dc"/><circle class="por" cx="483" cy="479" r="1.6" fill="#a8442a"/></g>
-   <g id="scarer"><rect x="852" y="440" width="22" height="30" rx="4" fill="#3c4f7c"/><circle cx="863" cy="451" r="5" fill="#1d2a49"/><circle cx="863" cy="451" r="2" fill="#8fdc9a"/>
-    <g class="waves" fill="none" stroke="#9fe8ff" stroke-width="2.5"><path class="wave" d="M878 438q14 13 0 26"/><path class="wave w2" d="M878 438q14 13 0 26"/></g></g>
-   <g id="ren" transform="translate(1150 470)"><use href="#deer"/></g>
-   <g class="notes"><text class="note" x="712" y="360">&#9834;</text><text class="note" x="330" y="380" style="animation-delay:-.8s">&#9835;</text><text class="note" x="446" y="380" style="animation-delay:-1.6s">&#9834;</text></g>
+   <!-- track and train -->
+   <path id="track" d="" stroke="#b67a3e" stroke-width="4" stroke-linecap="round" fill="none"/>
+   <g id="train" transform="translate(120 548)">
+    <path d="M0-8V-52Q0-60 10-60H320Q392-60 420-18Q424-8 412-8Z" fill="#f4f2ee"/>
+    <path d="M0-48V-52Q0-60 10-60H320Q366-60 394-40Q360-48 320-48Z" fill="#2e3452"/>
+    <g id="twin" fill="#6f8fb8"></g>
+    <path d="M0-24H342Q384-24 408-10L412-8H0Z" fill="#c8202f"/>
+    <path d="M352-54Q380-52 394-40H378Q366-48 352-48Z" fill="#2a3046"/>
+    <path d="M394-40Q414-30 420-18Q424-8 412-8H404Q404-28 388-38Z" fill="#f5d12e"/>
+    <circle cx="411" cy="-15" r="2.5" fill="#fff"/>
+    <rect x="98" y="-46" width="3" height="38" fill="#c9ccd6"/><rect x="238" y="-46" width="3" height="38" fill="#c9ccd6"/>
+    <text x="150" y="-12" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="12" fill="#fff">Julexpressen</text>
+    <rect x="30" y="-8" width="50" height="8" rx="3" fill="#2b2b30"/><rect x="320" y="-8" width="50" height="8" rx="3" fill="#2b2b30"/>
+   </g>
    <g class="flakes" id="flakes" fill="#fff"></g>
    <g id="bub" opacity="0"><rect id="bubR" x="0" y="-30" width="96" height="30" rx="10" fill="#fff"/><path d="M14 0l-4 10 14-10Z" fill="#fff"/><text id="bubT" x="48" y="-10" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="17" fill="#b3161d"></text></g>
   </svg>
   <div class="banner" id="banner" role="alert"><span id="bannerT"></span><button id="ack">Kvittera</button></div>
+  <button class="back" id="back">Hela byn</button>
+  <div class="ctrl">
+   <button id="prev" aria-label="Föregående hus">&#8249;</button>
+   <button id="next" aria-label="Nästa hus">&#8250;</button>
+   <button id="zout" aria-label="Zooma ut">&#8722;</button>
+   <button id="zin" aria-label="Zooma in">+</button>
+  </div>
  </div>
+ <p class="hint">Dra för att gå runt i byn, scrolla eller nyp för att zooma och klicka på ett hus för att gå dit. Piltangenterna fungerar också.</p>
 
- <div class="acts">
-  <button class="act big" id="visit"><svg><use href="#i-sleigh"/></svg>Beställ tomtebesök</button>
-  <button class="act" id="nibble"><svg><use href="#i-candy"/></svg>Simulera smaskande kollega</button>
-  <button class="act" id="deerBtn"><svg><use href="#i-deer"/></svg>Simulera ren i trädgården</button>
-  <button class="act" id="refill"><svg><use href="#i-candy"/></svg>Fyll på godisknappar</button>
- </div>
+ <div class="acts" id="acts"></div>
 
- <h2>Enheter</h2>
+ <h2 id="devH">Enheter</h2>
  <div class="grid" id="grid"></div>
 
  <div class="low">
   <section class="panel">
-   <h2>Kåkkollen-sensorer</h2>
+   <h2 id="sensH">Kåkkollen-sensorer</h2>
    <div class="sens" id="sens"></div>
   </section>
   <section class="panel">
@@ -317,16 +493,14 @@ body.alarming .bc{fill:#ff3b3b;animation:tw .25s steps(2) infinite}
  <section class="panel idea">
   <h2>Fler idéer till nästa version</h2>
   <ul>
-   <li>Luciatåg-läge den 13 december: ett tåg med ljus går förbi huset och sjunger.</li>
-   <li>Paketräknare under granen och en nisse-cam som tar en bild när tomtelarmet går.</li>
-   <li>Julkalenderlucka: en ny överraskning i appen varje dag fram till julafton.</li>
-   <li>Riktig Strips-sensor i glasyren som larmar när huset börjar mjukna.</li>
-   <li>Önskelista som tomten läser upp när släden landat.</li>
-   <li>Glöggtermometer och knäckkokare med varning vid 125 grader.</li>
-   <li>Snöbollskrig mellan flygeln och gaveldelen.</li>
-   <li>Pepparkaksgubbar som går runt huset och vinkar.</li>
+   <li>Luciatåg-läge den 13 december: ett tåg med ljus går genom byn och sjunger.</li>
+   <li>Nisse-cam som tar en bild när tomtelarmet går.</li>
+   <li>Julkalenderlucka: en ny överraskning i byn varje dag fram till julafton.</li>
+   <li>Riktig Strips-sensor i glasyren som larmar när ett hus börjar mjukna.</li>
+   <li>Pepparkaksgubbar som går mellan husen och hälsar på varandra.</li>
+   <li>Snöbollskrig mellan Terrassvillan och Höghuset.</li>
    <li>Röstkommando: "Hej Tomten, tänd brasan."</li>
-   <li>Rasrisk-AI som förutser när takterrassen ger vika.</li>
+   <li>Byggpris: rösta fram årets pepparkakshus direkt i appen.</li>
   </ul>
  </section>
  <p class="foot">Allt är på låtsas. Inga riktiga sensorer och ingen riktig tomte. Loggposter från i morse är exempel. Musikknapparna öppnar sökningar på Spotify.</p>
@@ -338,42 +512,53 @@ const $=id=>document.getElementById(id);
 const B=document.body;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const f1=n=>n.toFixed(1);
 const CANDY=['#8bd43f','#f5d12e','#f173ac','#8f86e8','#8a5434','#ff8a3d'];
-const S={fire:false,lights:true,mode:'color',alarm:true,scare:false,snow:true,snowLvl:34,aurora:false,candles:true,grot:true,music:false,sound:true,inside:19.5,alarming:false,busy:false,deerBusy:false,warned:false};
+const H={by:{n:'Hela byn',s:'byn'},torn:{n:'Chokladtornet',s:'chokladtornet',d:'Högt torn med chokladtak, datorfläkt och TV-antenn av kringlor.'},stn:{n:'Sensative-stationen',s:'stationen',d:'Gatewayen för hela byn, med glasyrskylt och perrong för Julexpressen.'},ter:{n:'Terrassvillan',s:'terrassvillan',d:'Flygel med takterrass, gaveldel med godistak och korkskorsten.'},hog:{n:'Höghuset',s:'hoghuset',d:'Åtta våningar pepparkaka med byggkran, hiss och isbana.'}};
+const ORDER=['by','torn','stn','ter','hog'];
+const FR={stn:[0,0,1],ter:[880,0,1],torn:[560,-116,.8],hog:[1686,-116,.8]};
+const FOCUS={by:[-20,-60,2260,635],torn:[648,-92,352,400],stn:[100,160,820,420],ter:[880,40,1000,510],hog:[1870,-84,360,392]};
+const toW=(h,x,y)=>{const f=FR[h];return[f[0]+x*f[2],f[1]+y*f[2]]};
+const S={fire:false,lights:true,mode:'color',alarm:true,scare:false,grot:true,candles:true,
+ fan:true,camp:false,tv:false,path:true,gw:true,sign:true,plat:true,crane:true,lift:true,clock:true,rink:true,garland:false,
+ snow:true,music:false,aurora:true,snowLvl:34,inside:19.5,choc:18,floor:1,sound:true,alarming:false,busy:false,deerBusy:false,trainBusy:false,warned:false,melted:false};
+let cur='by';
 
-/* stars, flakes, sprinkles, rails, tree lights */
-let h='';for(let i=0;i<70;i++){const x=rnd()*1000,y=rnd()*300;h+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(rnd()*1.4+.4).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`}
+/* generated scenery */
+let h='';for(let i=0;i<180;i++){const x=rnd()*3600-700,y=rnd()*1400-1250;h+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(rnd()*2+.6).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`}
 $('stars').innerHTML=h;
-h='';for(let i=0;i<80;i++){const d=(rnd()*6+5).toFixed(1);h+=`<circle class="flake" cx="${(rnd()*1040-40).toFixed(0)}" cy="${(rnd()*-20).toFixed(0)}" r="${(rnd()*2.4+1.2).toFixed(1)}" style="animation-duration:${d}s;animation-delay:-${(rnd()*10).toFixed(1)}s" opacity=".9"/>`}
+h='';for(let i=0;i<190;i++){h+=`<circle class="flake" cx="${(rnd()*3700-760).toFixed(0)}" cy="${(rnd()*-200-1300).toFixed(0)}" r="${(rnd()*3.2+1.4).toFixed(1)}" style="animation-duration:${(rnd()*10+16).toFixed(1)}s;animation-delay:-${(rnd()*26).toFixed(1)}s" opacity=".9"/>`}
 $('flakes').innerHTML=h;
+h='';for(let i=0;i<40;i++){const x=420+rnd()*2160;if((x>660&&x<940)||(x>1880&&x<2230))continue;const t=24+rnd()*34,y=258+(x<640?(640-x)*.5:x>2280?(x-2280)*.6:0);h+=`<path d="M${f1(x)} ${f1(y-t)}l${f1(t*.36)} ${f1(t)}h${f1(-t*.72)}z" fill="#1f5a44"/><path d="M${f1(x)} ${f1(y-t)}l${f1(t*.12)} ${f1(t*.33)}h${f1(-t*.24)}z" fill="#eef4ff"/>`}
+$('forest').innerHTML=h;
+let tr='M-700 542H3000M-700 552H3000';for(let x=-690;x<3000;x+=22)tr+=`M${x} 542V552`;$('track').setAttribute('d',tr);
+h='';for(let x=16;x<300;x+=28)h+=`<rect x="${x}" y="-43" width="18" height="11" rx="2"/>`;$('twin').innerHTML=h;
+const burst=[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return`M${f1(15+3*Math.cos(a))} ${f1(-36+3*Math.sin(a))}L${f1(15+7*Math.cos(a))} ${f1(-36+7*Math.sin(a))}`}).join('');$('burst').setAttribute('d',burst);
+
+/* Terrassvillan */
 h='';const SPR=['#5fc8e8','#fff','#2a59c9','#9fe8ff'];for(let i=0;i<60;i++){const y=302+rnd()*14,x=262+(y-300)*-1+rnd()*(330+(y-300)*2);h+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="5" height="1.8" rx=".9" fill="${SPR[i%4]}" transform="rotate(${(rnd()*180).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`}
 $('sprinkles').innerHTML=h;
-const bx=[268,312,356,400,444,488,532,576];$('backRail').innerHTML=`<path d="${bx.map(x=>`M${x} 301V274`).join('')}M264 274H590M590 300V274" fill="none"/>`;
-const fx=[252,296,340,384,428,472,516,560,603];$('frontRail').innerHTML=`<path d="${fx.map(x=>`M${x} 322V284`).join('')}M250 284H605M250 284 266 270M605 284 590 270" fill="none"/>`;
-h='';const garl=[[250,350,128,222],[300,405,110,240],[350,462,96,254]];let k=0;
-for(const [y0,y1,xa,xb] of garl){for(let i=0;i<9;i++){const t=(i+.5)/9,x=xa+(xb-xa)*t,y=y0+(y1-y0)*.55+Math.sin(t*Math.PI)*14-(Math.abs(x-175)*.25);h+=`<circle class="tl" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4.2" style="--c:${CANDY[k%6]};animation-delay:-${(rnd()*1.6).toFixed(2)}s"/>`;k++}}
+$('backRail').innerHTML=`<path d="${[268,312,356,400,444,488,532,576].map(x=>`M${x} 301V274`).join('')}M264 274H590M590 300V274" fill="none"/>`;
+$('frontRail').innerHTML=`<path d="${[252,296,340,384,428,472,516,560,603].map(x=>`M${x} 322V284`).join('')}M250 284H605M250 284 266 270M605 284 590 270" fill="none"/>`;
+h='';let k=0;for(const [y0,y1,xa,xb] of [[250,350,128,222],[300,405,110,240],[350,462,96,254]]){for(let i=0;i<9;i++){const t=(i+.5)/9,x=xa+(xb-xa)*t,y=y0+(y1-y0)*.55+Math.sin(t*Math.PI)*14-(Math.abs(x-175)*.25);h+=`<circle class="tl" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4.2" style="--c:${CANDY[k%6]};animation-delay:-${(rnd()*1.6).toFixed(2)}s"/>`;k++}}
 $('tlights').innerHTML=h;
-
-/* candies: roof plane grid, gable wave, terrace edge */
-const cd=(x,y,r,c,i)=>`<g class="cd" data-i="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" style="animation-delay:-${(rnd()*.3).toFixed(2)}s"/><ellipse cx="${(x-r*.3).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" rx="${(r*.35).toFixed(1)}" ry="${(r*.2).toFixed(1)}" fill="#fff" opacity=".55"/></g>`;
+const cd=(x,y,r,c,cls='cd')=>`<g class="${cls}"><circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${c}" style="animation-delay:-${(rnd()*.3).toFixed(2)}s"/><ellipse cx="${f1(x-r*.3)}" cy="${f1(y-r*.35)}" rx="${f1(r*.35)}" ry="${f1(r*.2)}" fill="#fff" opacity=".55"/></g>`;
 let ci=0;h='';
-for(const a of [.12,.3,.48,.66,.84])for(const b of [.2,.5,.8]){const x=600+120*a-80*b,y=305-105*a-50*b;if(Math.hypot(x-638,y-200)<30)continue;h+=cd(x,y,7.5,CANDY[ci%6],ci++)}
+for(const a of [.12,.3,.48,.66,.84])for(const b of [.2,.5,.8]){const x=600+120*a-80*b,y=305-105*a-50*b;if(Math.hypot(x-638,y-200)<30)continue;h+=cd(x,y,7.5,CANDY[ci++%6])}
 $('roofCandy').innerHTML=h;
-let ic='';for(const a of [.21,.39,.57,.75]){ic+=`M${600+120*a-74} ${305-105*a-46}L${600+120*a-4} ${305-105*a-3}l1 7`}
-for(const b of [.35,.65]){ic+=`M${600-80*b+6} ${305-50*b-5}L${600+120-80*b-6} ${305-105-50*b+5}`}
+let ic='';for(const a of [.21,.39,.57,.75])ic+=`M${600+120*a-74} ${305-105*a-46}L${600+120*a-4} ${305-105*a-3}l1 7`;
+for(const b of [.35,.65])ic+=`M${600-80*b+6} ${305-50*b-5}L${600+120-80*b-6} ${305-105-50*b+5}`;
 $('icing').innerHTML=`<path d="${ic}"/>`;
-h='';for(let i=0;i<5;i++)h+=cd(674+i*24,333,6.5,'#7a4a2c',ci++);$('gableCandy').innerHTML=h;
-h='';for(let i=0;i<16;i++)h+=cd(258+i*22.6,326,7,CANDY[(i*5)%6],ci++);$('edgeCandy').innerHTML=h;
-const TOTAL=ci;
+h='';for(let i=0;i<5;i++)h+=cd(674+i*24,333,6.5,'#7a4a2c');$('gableCandy').innerHTML=h;
+h='';for(let i=0;i<16;i++)h+=cd(258+i*22.6,326,7,CANDY[(i*5)%6]);$('edgeCandy').innerHTML=h;
+const TOTAL=document.querySelectorAll('#h-ter .cd').length;
 [...document.querySelectorAll('#edgeCandy .cd')].filter((_,i)=>i===3||i===11).forEach(e=>e.classList.add('gone'));
-
-/* windows */
-const W=[[300,368,50,46],[420,368,50,46],[694,352,52,52]];
+const WINS=[[300,368,50,46],[420,368,50,46],[694,352,52,52]];
 let cl='';h='';
-W.forEach(([x,y,w,hh],i)=>{cl+=`<clipPath id="wc${i}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3"/></clipPath>`;
-const cx=x+w/2,by=y+hh;
-let cand='';for(let j=0;j<7;j++){const t=j/6,px=cx-18+36*t,py=by-10-Math.sin(t*Math.PI)*12;cand+=`<rect x="${(px-1).toFixed(1)}" y="${(py-6).toFixed(1)}" width="2" height="6" fill="#fff"/><circle cx="${px.toFixed(1)}" cy="${(py-8).toFixed(1)}" r="2.2" fill="#ffd25e"/>`}
-h+=`<g><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="#24140c"/>
+WINS.forEach(([x,y,w,hh],i)=>{cl+=`<clipPath id="wc${i}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3"/></clipPath>`;
+ const cx=x+w/2,by=y+hh;let cand='';
+ for(let j=0;j<7;j++){const t=j/6,px=cx-18+36*t,py=by-10-Math.sin(t*Math.PI)*12;cand+=`<rect x="${f1(px-1)}" y="${f1(py-6)}" width="2" height="6" fill="#fff"/><circle cx="${f1(px)}" cy="${f1(py-8)}" r="2.2" fill="#ffd25e"/>`}
+ h+=`<g><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="#24140c"/>
 <rect class="warm" x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="url(#warmG)" opacity=".75"/>
 <g class="wfire" clip-path="url(#wc${i})"><rect class="fglow" x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#fireG)"/>
 <path class="fl" d="M${cx-12} ${by-6}q-6-14 4-26q0 10 6 12q-2-8 4-16q8 14 2 30z" fill="#ff8a1e"/>
@@ -385,143 +570,245 @@ h+=`<g><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="#24140c"
 <path d="M${cx} ${y}V${by}M${x} ${y+hh/2}H${x+w}" stroke="#fff" stroke-width="2" opacity=".85"/></g>`});
 $('clipdefs').innerHTML=cl;$('wins').innerHTML=h;
 
+/* Chokladtornet */
+h='';for(let i=0;i<46;i++){const u=rnd(),v=rnd(),x=360-60*u+32*v,y=152-44*u-12*v;h+=`<rect x="${f1(x)}" y="${f1(y)}" width="5" height="1.8" rx=".9" fill="${SPR[i%4]}" transform="rotate(${(rnd()*180).toFixed(0)} ${f1(x)} ${f1(y)})"/>`}
+$('tornSpr').innerHTML=h;
+h='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;h+=`<circle cx="${f1(300+34*Math.cos(a))}" cy="${f1(205+34*Math.sin(a))}" r="2.6"/>`}$('tornDots').innerHTML=h;
+h='';[[258,262],[279,262],[300,262],[321,262],[342,262],[268,286],[289,286],[310,286],[331,286]].forEach(([x,y],i)=>h+=cd(x,y,7,CANDY[(i*2)%6],'tc'));$('tornCandy').innerHTML=h;
+{const O=[242,322],u=[-92,70],v=[-26,-16],P=(a,b)=>[O[0]+u[0]*a+v[0]*b,O[1]+u[1]*a+v[1]*b];let s='';
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++){const g=.035,pts=[P(i/3+g,j/2+g),P((i+1)/3-g,j/2+g),P((i+1)/3-g,(j+1)/2-g),P(i/3+g,(j+1)/2-g)];s+=`<polygon points="${pts.map(p=>p.map(f1).join(',')).join(' ')}" fill="#3b2418" stroke="#5e3d29" stroke-width="2"/>`}
+ [.3,.55,.8].forEach(t=>{const p=P(t,0);s+=`<path class="drip" d="M${f1(p[0]-4)} ${f1(p[1]+2)}q4 16 8 0z" fill="#3b2418"/>`});
+ [.15,.42,.7,.95].forEach((t,i)=>{const p=P(t,0);s+=cd(p[0]+3,p[1]+6,6,CANDY[(i*3+1)%6],'tc')});
+ $('choc').innerHTML=s}
+h='';for(let i=0;i<5;i++)h+=`<path d="M192 444q2-12 10-10q-3 7-10 10z" transform="rotate(${i*72} 192 444)"/>`;$('fanB').innerHTML=h;
+h='';for(let i=0;i<4;i++){const y=480+i*9;[[290,'#7a4a2c'],[310,'#f06aa6']].forEach(([x,c],j)=>{const xx=x+(i%2?4:0)-(j?0:0);h+=`<circle class="plh" cx="${xx}" cy="${y}" r="9" fill="url(#glowG)"/><circle class="pl" cx="${xx}" cy="${y}" r="5" fill="${(i+j)%2?'#f06aa6':'#7a4a2c'}" style="animation-delay:${(i*.18).toFixed(2)}s"/>`})}
+$('tornPath').innerHTML=h;
+
+/* Sensative-stationen */
+h='';[150,250,680].forEach(x=>h+=`<path d="M${x} 468V404" stroke="#3c4f7c" stroke-width="4"/><rect x="${x-7}" y="397" width="14" height="8" rx="3" fill="#2a3656"/><path class="lamp" d="M${x-4} 406H${x+4}L${x+28} 466H${x-28}Z" fill="#ffe7a3" opacity=".22"/><circle class="lamp" cx="${x}" cy="406" r="5" fill="#ffe7a3"/>`);$('lamps').innerHTML=h;
+h='';for(let t=.12;t<.95;t+=.17){const x=314+22*t,y=470-72*t;h+=`M${f1(x)} ${f1(y)}h14`}$('ladder').innerHTML=`<path d="${h}"/>`;
+h='';[[412,422,'#9bd43f'],[430,444,'#8f86e8'],[450,422,'#9bd43f'],[524,444,'#8f86e8'],[586,428,'#9bd43f']].forEach(([x,y,c])=>h+=cd(x,y,7,c,'sc'));$('stnCandy').innerHTML=h;
+h='';for(let i=0;i<16;i++){const x=330+rnd()*270,y=268+rnd()*120;if(y>300&&y<362&&x>350&&x<580)continue;h+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${(rnd()*1.6+1.6).toFixed(1)}"/>`}$('stnFlakes').innerHTML=h;
+
+/* Höghuset */
+h='';for(let x=405;x<438;x+=6){const d=(x-400)*.4;if(x>404)h+=`<path d="M${x} ${f1(318-d)}V${f1(468-d)}"/>`}$('siding').innerHTML=h;
+{let p='',l='';for(let i=0;i<8;i++){const x=i%2?434:406,y=326+i*17-(x-400)*.4;p+=(i?'L':'M')+x+' '+f1(y);l+=`<circle class="gl" cx="${x}" cy="${f1(y)}" r="3.2" style="--c:${i%2?'#9fe8ff':'#fff'};animation-delay:${(i*.06).toFixed(2)}s"/>`}$('garland').setAttribute('d',p);$('garlandL').innerHTML=l}
+$('crown').setAttribute('points',[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?9:22;return f1(300+r*Math.cos(a))+','+f1(116+r*Math.sin(a))}).join(' '));
+h='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2-Math.PI/2;h+=`<circle class="ck" cx="${f1(330+46*Math.cos(a))}" cy="${f1(240+46*Math.sin(a))}" r="7.5" fill="#9bd43f"/>`}$('clock').innerHTML=h;
+const CK=[...document.querySelectorAll('#clock .ck')];
+
 /* audio */
 let ac=null,noise=null;
 const A=()=>{if(!S.sound)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}};
 function bell(f,t,d=.9,v=.18){const a=A();if(!a)return;[[1,v],[2.76,v*.35],[5.4,v*.12]].forEach(([m,g])=>{const o=a.createOscillator(),G=a.createGain();o.type='sine';o.frequency.value=f*m;G.gain.setValueAtTime(g,t);G.gain.exponentialRampToValueAtTime(.0001,t+d/m**.3);o.connect(G).connect(a.destination);o.start(t);o.stop(t+d+.05)})}
 function pop(){const a=A();if(!a)return;if(!noise){noise=a.createBuffer(1,a.sampleRate*.08,a.sampleRate);const c=noise.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length)**3}
-const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=1200+Math.random()*2500;g.gain.value=.08+Math.random()*.25;s.connect(f).connect(g).connect(a.destination);s.start()}
+ const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=1200+Math.random()*2500;g.gain.value=.08+Math.random()*.25;s.connect(f).connect(g).connect(a.destination);s.start()}
 function siren(){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='triangle';for(let i=0;i<6;i++){o.frequency.setValueAtTime(880,t+i*.3);o.frequency.linearRampToValueAtTime(620,t+i*.3+.28)}g.gain.setValueAtTime(.12,t);g.gain.linearRampToValueAtTime(0,t+1.8);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.85)}
+function horn(){const a=A();if(!a)return;const t=a.currentTime;[[370,0],[466,.45]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain(),l=a.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;l.type='lowpass';l.frequency.value=1400;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.09,t+d+.05);g.gain.linearRampToValueAtTime(0,t+d+.4);o.connect(l).connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.45)})}
 const NF={C:261.63,D:293.66,E:329.63,F:349.23,G:392};
 const SONG='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'.split(' ');
 let songT=null;
-function playSong(){const a=A();if(!a||!S.music)return;let t=a.currentTime+.1;const beat=.26;for(const n of SONG){bell(NF[n[0]]*2,t,.8,.14);t+=parseFloat(n.slice(1))*beat}songT=setTimeout(playSong,(t-a.currentTime)*1000+400)}
-setInterval(()=>{if(S.fire&&S.sound&&ac&&Math.random()<.55)pop()},130);
+function playSong(){const a=A();if(!a||!S.music)return;let t=a.currentTime+.1;for(const n of SONG){bell(NF[n[0]]*2,t,.8,.14);t+=parseFloat(n.slice(1))*.26}songT=setTimeout(playSong,(t-a.currentTime)*1000+400)}
+const jingle=()=>{const a=A();if(a)for(let i=0;i<8;i++)bell(1568+(i%2)*200,a.currentTime+i*.12,.25,.05)};
+setInterval(()=>{if((S.fire||S.camp)&&S.sound&&ac&&Math.random()<(S.fire?.55:.2))pop()},130);
 
 /* helpers */
 const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,150):ms));
 const ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2;
 function tween(ms,fn){return new Promise(res=>{if(reduce){fn(1);res();return}const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/ms);fn(k);k<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)})}
-const place=(el,x,y,s=1,fl=false)=>el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${fl?-s:s} ${s})`);
-async function move(el,p,q,ms,o={}){await tween(ms,k=>{const e=o.lin?k:ease(k);place(el,p[0]+(q[0]-p[0])*e,p[1]+(q[1]-p[1])*e+(o.arc?-Math.sin(e*Math.PI)*o.arc:0)+(o.bob?Math.sin(k*ms/90)*1.5:0),o.s||1,o.fl)})}
-function say(txt,x,y,ms=1800){const b=$('bub');$('bubT').textContent=txt;const w=Math.max(70,txt.length*9+24);$('bubR').setAttribute('width',w);$('bubT').setAttribute('x',w/2);b.setAttribute('transform',`translate(${x} ${y})`);b.setAttribute('opacity',1);clearTimeout(say.t);say.t=setTimeout(()=>b.setAttribute('opacity',0),reduce?ms+800:ms)}
+const place=(el,x,y,s=1,fl=false)=>el.setAttribute('transform',`translate(${f1(x)} ${f1(y)}) scale(${fl?-s:s} ${s})`);
+async function move(el,p,q,ms,o={}){await tween(ms,k=>{const e=o.lin?k:ease(k);place(el,p[0]+(q[0]-p[0])*e,p[1]+(q[1]-p[1])*e+(o.arc?-Math.sin(e*Math.PI)*o.arc:0)+(o.bob?Math.sin(k*ms/90)*1.5:0),1,o.fl)})}
+function say(txt,x,y,ms=1800){const b=$('bub');$('bubT').textContent=txt;const w=Math.max(70,txt.length*9+24);$('bubR').setAttribute('width',w);$('bubT').setAttribute('x',w/2);b.setAttribute('transform',`translate(${f1(x)} ${f1(y)})`);b.setAttribute('opacity',1);clearTimeout(say.t);say.t=setTimeout(()=>b.setAttribute('opacity',0),reduce?ms+800:ms)}
+const sayAt=(h,txt,x,y,ms)=>{const p=toW(h,x,y);say(txt,p[0],p[1],ms)};
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const LOG=[['07:42','Smaskdetektor: 2 godisknappar saknas på terrasskanten',1],['07:30','Julgransbelysningen tändes enligt schema'],['07:05','Adventsljusstakarna tända i alla fönster'],['06:58','Snövarning: upp till 8 cm strössel och snö i natt']];
-function log(t,bad){LOG.unshift([now(),t,bad?1:0]);LOG.length=Math.min(LOG.length,40);renderLog()}
+const LOG=[['07:42','Terrassvillan: smaskdetektorn saknar 2 godisknappar på terrasskanten',1],['07:31','Höghuset: byggkranen startade sitt morgonpass'],['07:30','Terrassvillan: julgransbelysningen tändes enligt schema'],['07:05','Adventsljusstakarna tända i alla fönster'],['06:58','Snövarning för hela byn: upp till 8 cm strössel och snö i natt']];
+function log(t,bad){LOG.unshift([now(),t,bad?1:0]);LOG.length=Math.min(LOG.length,50);renderLog()}
 function renderLog(){const ul=$('log');ul.innerHTML='';for(const [tm,t,bad] of LOG){const li=document.createElement('li');if(bad)li.className='bad';const a=document.createElement('time');a.textContent=tm;const s=document.createElement('span');s.textContent=t;li.append(a,s);ul.append(li)}}
 function alarm(txt){if(!S.alarm)return false;S.alarming=true;$('bannerT').textContent=txt;$('banner').classList.add('on');siren();render();return true}
 $('ack').onclick=()=>{S.alarming=false;$('banner').classList.remove('on');log('Larmet kvitterat');render()};
-const candies=sel=>[...document.querySelectorAll(sel+' .cd:not(.gone)')];
-function eatCandy(sel='#edgeCandy, #roofCandy'){const c=candies('#edgeCandy').concat(candies('#roofCandy'));if(!c.length)return false;c[Math.floor(Math.random()*c.length)].classList.add('gone');render();return true}
+function eatCandy(){const c=[...document.querySelectorAll('#edgeCandy .cd:not(.gone), #roofCandy .cd:not(.gone)')];if(!c.length)return false;c[Math.floor(Math.random()*c.length)].classList.add('gone');render();return true}
+
+/* map: zoom and pan */
+const svg=$('world');let vb=[-20,-452,2260,1027],aspect=2.2,zT=0;
+const setVB=v=>{vb=v;svg.setAttribute('viewBox',v.map(f1).join(' '))};
+function fit(r){let [x,y,w,hh]=r;if(w/hh<aspect){const w2=hh*aspect;x-=(w2-w)/2;w=w2}else{const h2=w/aspect;y=y+hh-h2;hh=h2}return[x,y,w,hh]}
+function clampVB(v){let [x,y,w]=v;w=Math.min(Math.max(w,220),3400);const hh=w/aspect;x=Math.min(Math.max(x,-700),3000-w);y=Math.min(Math.max(y,-1450),720-hh);return[x,y,w,hh]}
+function zoomTo(r,ms=900){const a=vb.slice(),b=clampVB(fit(r)),id=++zT;return tween(ms,k=>{if(id!==zT)return;const e=ease(k);setVB(a.map((n,i)=>n+(b[i]-n)*e))})}
+function zoomAt(f,px,py){const r=svg.getBoundingClientRect(),sc=vb[2]/r.width,wx=vb[0]+px*sc,wy=vb[1]+py*sc,w=vb[2]*f,s2=w/r.width;setVB(clampVB([wx-px*s2,wy-py*s2,w]))}
+function nearest(){let h='by';if(vb[2]<1500){const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;let best=1e9;for(const k of ORDER.slice(1)){const r=FOCUS[k],d=Math.hypot(r[0]+r[2]/2-cx,(r[1]+r[3]/2-cy)*.6);if(d<best){best=d;h=k}}}if(h!==cur)setCur(h)}
+const pts=new Map();let drag=null,moved=false,downH=null,wt=null;
+svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1){moved=false;const z=e.target.closest&&e.target.closest('.hz');downH=z?z.dataset.h:null}drag={vb:vb.slice(),pts:new Map(pts)};zT++});
+svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!drag)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect(),sc=drag.vb[2]/r.width;
+ if(pts.size===1&&drag.pts.size===1){const p0=[...drag.pts.values()][0],p=pts.get(e.pointerId),dx=p[0]-p0[0],dy=p[1]-p0[1];if(Math.hypot(dx,dy)>6)moved=true;if(moved)setVB(clampVB([drag.vb[0]-dx*sc,drag.vb[1]-dy*sc,drag.vb[2]]))}
+ else if(pts.size===2&&drag.pts.size===2){const a=[...drag.pts.values()],b=[...pts.values()],d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),d1=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]);if(d1<1)return;moved=true;
+  const ma=[(a[0][0]+a[1][0])/2-r.left,(a[0][1]+a[1][1])/2-r.top],mb=[(b[0][0]+b[1][0])/2-r.left,(b[0][1]+b[1][1])/2-r.top],wx=drag.vb[0]+ma[0]*sc,wy=drag.vb[1]+ma[1]*sc,w=drag.vb[2]*d0/d1,s2=w/r.width;setVB(clampVB([wx-mb[0]*s2,wy-mb[1]*s2,w]))}});
+const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size===0){if(!moved&&downH&&e.type==='pointerup')go(downH);else if(moved)nearest();drag=null}else drag={vb:vb.slice(),pts:new Map(pts)}};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{e.preventDefault();zT++;const r=svg.getBoundingClientRect();zoomAt(Math.exp(e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top);clearTimeout(wt);wt=setTimeout(nearest,250)},{passive:false});
+const mid=f=>{const r=svg.getBoundingClientRect();zT++;zoomAt(f,r.width/2,r.height/2);nearest()};
+$('zin').onclick=()=>mid(.7);$('zout').onclick=()=>mid(1.43);
+const step=d=>{const hs=ORDER.slice(1);let i=hs.indexOf(cur);if(i<0)i=d>0?-1:0;go(hs[(i+d+hs.length)%hs.length])};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('back').onclick=()=>go('by');
+$('scene').addEventListener('keydown',e=>{const p=vb[2]*.15;let v=null;
+ if(e.key==='ArrowLeft')v=[vb[0]-p,vb[1],vb[2]];else if(e.key==='ArrowRight')v=[vb[0]+p,vb[1],vb[2]];else if(e.key==='ArrowUp')v=[vb[0],vb[1]-p/2,vb[2]];else if(e.key==='ArrowDown')v=[vb[0],vb[1]+p/2,vb[2]];
+ else if(e.key==='+'||e.key==='=')return mid(.7);else if(e.key==='-')return mid(1.43);else if(e.key==='Escape')return go('by');else return;
+ e.preventDefault();zT++;setVB(clampVB(v));clearTimeout(wt);wt=setTimeout(nearest,300)});
+const ro=new ResizeObserver(()=>{const w=svg.clientWidth,hh=svg.clientHeight;if(!w||!hh)return;aspect=w/hh;zT++;setVB(clampVB(fit(FOCUS[cur])))});ro.observe(svg);
+let skipHash=false;
+function go(h){if(!H[h])h='by';setCur(h);zoomTo(FOCUS[h])}
+function setCur(h){cur=h;if(location.hash.slice(1)!==H[h].s){skipHash=true;location.hash=H[h].s}buildPage();render()}
+addEventListener('hashchange',()=>{if(skipHash){skipHash=false;return}const h=ORDER.find(k=>H[k].s===location.hash.slice(1))||'by';if(h!==cur)go(h)});
 
 /* devices */
 const DEV=[
- {k:'fire',n:'Julbrasa',i:'i-fire',on:'Sprakar för fullt',off:'Släckt',d:'Brasan syns i fönstren och röken stiger ur korkskorstenen. Vedförråd: 14 saltkringlor.'},
- {k:'lights',n:'Julgransbelysning',i:'i-tree',on:'Tänd',off:'Släckt',d:'Granen vid gaveln och stjärnan i toppen.',seg:[['warm','Varmvit'],['color','Färgglad'],['disco','Disco']]},
- {k:'candles',n:'Adventsljusstakar',i:'i-cand',on:'Tända i 3 fönster',off:'Släckta',d:'Sju ljus i varje fönster, som sig bör.'},
- {k:'alarm',n:'Tomtelarm',i:'i-bell',on:'Armerat',off:'Avstängt',d:'Rörelsesensor i skorstenen och smaskdetektor på godisknapparna.'},
- {k:'scare',n:'Renskrämma',i:'i-wave',on:'Aktiv, 23 kHz',off:'Avstängd',d:'Håller renar borta från fasaden. Obs: tomtens släde kan inte landa när den är på.'},
- {k:'snow',n:'Snövarning',i:'i-snow',on:'Snöar just nu',off:'Uppehåll',d:'Mäter snölasten på takterrassen.',snow:1},
- {k:'music',n:'Julmusik',i:'i-note',on:'Bjällerklang spelas',off:'Tyst',d:'Spela bjällerklang i huset, eller öppna julmusik på Spotify.',wide:1},
- {k:'aurora',n:'Norrsken',i:'i-aur',on:'Över huset',off:'Molnigt',d:'Beställ norrsken över takterrassen.'},
- {k:'grot',n:'Tomtegröt',i:'i-bowl',on:'Gröt på trappan',off:'Ingen gröt',d:'Glöm inte gröten. En tomte utan gröt tar en godisknapp i stället.'}
+ {k:'fire',h:'ter',n:'Julbrasa',i:'i-fire',on:'Sprakar för fullt',off:'Släckt',d:'Brasan syns i fönstren och röken stiger ur korkskorstenen. Vedförråd: 14 saltkringlor.'},
+ {k:'lights',h:'ter',n:'Julgransbelysning',i:'i-tree',on:'Tänd',off:'Släckt',d:'Granen vid gaveln och stjärnan i toppen.',seg:[['warm','Varmvit'],['color','Färgglad'],['disco','Disco']]},
+ {k:'candles',h:'ter',n:'Adventsljusstakar',i:'i-cand',on:'Tända i 3 fönster',off:'Släckta',d:'Sju ljus i varje fönster, som sig bör.'},
+ {k:'alarm',h:'ter',n:'Tomtelarm',i:'i-bell',on:'Armerat',off:'Avstängt',d:'Rörelsesensor i skorstenen och smaskdetektor på godisknapparna. Gäller hela byn.'},
+ {k:'scare',h:'ter',n:'Renskrämma',i:'i-wave',on:'Aktiv, 23 kHz',off:'Avstängd',d:'Håller renar borta från fasaden. Obs: tomtens släde kan inte landa när den är på.'},
+ {k:'grot',h:'ter',n:'Tomtegröt',i:'i-bowl',on:'Gröt på trappan',off:'Ingen gröt',d:'Glöm inte gröten. En tomte utan gröt tar en godisknapp i stället.'},
+ {k:'fan',h:'torn',n:'Datorfläkt',i:'i-fan',on:'Snurrar, 2 400 varv/min',off:'Står still',d:'Ventilerar tornet, sprider pepparkaksdoft över byn och kyler chokladtaket.'},
+ {k:'camp',h:'torn',n:'Lägereld',i:'i-fire',on:'Värmeljuset brinner',off:'Släckt',d:'Värmeljus med kringlor runt. Se upp, chokladtaket tål inte värme.'},
+ {k:'tv',h:'torn',n:'TV-antenn',i:'i-ant',on:'Tar in julaftons-TV',off:'Ingen signal',d:'Antennen av kringlor på taket. Bilden syns i det runda fönstret.'},
+ {k:'path',h:'torn',n:'Godisstigen',i:'i-candy',on:'Landningsljus på',off:'Släckt',d:'Stigen av godisknappar lyser vägen fram till dörren.'},
+ {k:'gw',h:'stn',n:'Yggio-gateway',i:'i-sig',on:'Online, 4 av 4 hus',off:'Offline',d:'Tar emot alla sensorer i byn. Stäng av den så tappar husen kontakten och tåget får signalfel.'},
+ {k:'sign',h:'stn',n:'Takskylten',i:'i-star',on:'Lyser',off:'Släckt',d:'Sensative i glasyr på taket, nu med neonglöd.'},
+ {k:'plat',h:'stn',n:'Perrongbelysning',i:'i-lamp',on:'Tänd',off:'Släckt',d:'Tre lyktstolpar och varmt ljus i väntsalen.'},
+ {k:'crane',h:'hog',n:'Byggkran',i:'i-crane',on:'Lyfter godis',off:'Parkerad',d:'Kran av kringlor som hissar godisknappar till översta våningen.'},
+ {k:'lift',h:'hog',n:'Hiss',i:'i-lift',on:'I drift',off:'Står still',d:'Silverhissen på gaveln, åtta våningar pepparkaka.'},
+ {k:'clock',h:'hog',n:'Julklockan',i:'i-clock',on:'Lysande urtavla',off:'Släckt',d:'Tolv gröna godisknappar som urtavla. Visarna går efter riktig tid.'},
+ {k:'rink',h:'hog',n:'Isbanan',i:'i-skate',on:'Öppen',off:'Stängd',d:'Spolad strösselis med en pepparkaksgubbe som åker skridskor.'},
+ {k:'garland',h:'hog',n:'Fasadslinga',i:'i-tree',on:'Blinkar',off:'Släckt',d:'Blå strösselslinga i sicksack på gaveln.'},
+ {k:'snow',h:'by',n:'Snövarning',i:'i-snow',on:'Snöar just nu',off:'Uppehåll',d:'Mäter snölasten på Terrassvillans takterrass.',snow:1},
+ {k:'music',h:'by',n:'Julmusik',i:'i-note',on:'Bjällerklang spelas',off:'Tyst',d:'Spela bjällerklang i byn, eller öppna julmusik på Spotify.',wide:1},
+ {k:'aurora',h:'by',n:'Norrsken',i:'i-aur',on:'Över byn',off:'Molnigt',d:'Beställ norrsken över hela byn.'}
 ];
+const LOGTXT={fire:['Julbrasan tänd i Terrassvillan','Julbrasan släckt'],lights:['Julgransbelysningen tänd','Julgransbelysningen släckt'],candles:['Adventsljusstakarna tända','Adventsljusstakarna släckta'],alarm:['Tomtelarmet armerat','Tomtelarmet avstängt'],scare:['Renskrämman aktiverad','Renskrämman avstängd'],grot:['Risgrynsgröt utställd på trappan','Gröten intagen'],
+ fan:['Chokladtornet: fläkten startad','Chokladtornet: fläkten stoppad'],camp:['Chokladtornet: lägerelden tänd','Chokladtornet: lägerelden släckt'],tv:['Chokladtornet: antennen tar in julaftons-TV','Chokladtornet: TV:n avstängd'],path:['Godisstigen lyser','Godisstigen släckt'],
+ gw:['Gatewayen online. Alla hus uppkopplade.','Gatewayen offline. Husen har tappat kontakten!'],sign:['Takskylten tänd','Takskylten släckt'],plat:['Perrongbelysningen tänd','Perrongbelysningen släckt'],
+ crane:['Höghuset: kranen i drift','Höghuset: kranen parkerad'],lift:['Höghuset: hissen i drift','Höghuset: hissen stoppad'],clock:['Julklockan tänd','Julklockan släckt'],rink:['Isbanan öppnad','Isbanan stängd'],garland:['Fasadslingan tänd','Fasadslingan släckt'],
+ snow:['Snöfall registrerat över byn','Snöfallet har upphört'],music:['Bjällerklang spelas i byn','Musiken stängd'],aurora:['Norrsken beställt','Norrskenet har bleknat']};
 const SP=[['Svenska julklassiker','svenska julsånger'],['Tänd ett ljus','Tänd ett ljus Triad'],['Nu tändas tusen juleljus','Nu tändas tusen juleljus'],['Last Christmas','Last Christmas Wham'],['All I Want for Christmas Is You','All I Want for Christmas Is You Mariah Carey'],['Jul, jul, strålande jul','Jul jul strålande jul']];
-$('grid').innerHTML=DEV.map(d=>`<article class="dev${d.wide?' wide':''}" id="c-${d.k}"><header><svg class="ic"><use href="#${d.i}"/></svg><div><h3>${d.n}</h3><p class="st" id="st-${d.k}"></p></div><button class="sw" role="switch" id="sw-${d.k}" aria-label="${d.n}" aria-checked="false"></button></header><p class="sub">${d.d}</p>
+const card=d=>`<article class="dev${d.wide?' wide':''}" id="c-${d.k}"><header><svg class="ic"><use href="#${d.i}"/></svg><div><h3>${d.n}</h3><p class="st" id="st-${d.k}"></p></div><button class="sw" role="switch" id="sw-${d.k}" data-k="${d.k}" aria-label="${d.n}" aria-checked="false"></button></header><p class="sub">${d.d}</p>
 ${d.seg?`<div class="seg">${d.seg.map(([v,l])=>`<button data-mode="${v}" id="mode-${v}">${l}</button>`).join('')}</div>`:''}
 ${d.snow?`<div class="srow"><span>Snölast takterrass</span><b id="snowTxt"></b><div class="meter" id="snowM"><i></i></div></div><div class="seg"><button class="mini" id="shovel">Skotta takterrassen</button></div>`:''}
-${d.k==='music'?`<div class="links">${SP.map(([l,q])=>`<a href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener"><svg><use href="#i-sp"/></svg><span>${l}<small>Öppna i Spotify</small></span></a>`).join('')}</div>`:''}</article>`).join('');
+${d.k==='music'?`<div class="links">${SP.map(([l,q])=>`<a href="https://open.spotify.com/search/${encodeURIComponent(q)}" target="_blank" rel="noopener"><svg><use href="#i-sp"/></svg><span>${l}<small>Öppna i Spotify</small></span></a>`).join('')}</div>`:''}</article>`;
+const ACT={by:[['tour','i-sleigh','Tomterunda över byn',1],['allOn','i-star','Tänd allt i byn'],['allOff','i-star','Släck allt i byn']],
+ ter:[['visit','i-sleigh','Beställ tomtebesök',1],['nibble','i-candy','Simulera smaskande kollega'],['deer','i-deer','Simulera ren i trädgården'],['refill','i-candy','Fyll på godisknappar']],
+ torn:[['bell','i-bell','Ring på dörren',1]],stn:[['train','i-train','Skicka Julexpressen runt byn',1]],hog:[['top','i-lift','Åk hiss upp till taket',1]]};
+function buildPage(){
+ $('tabs').innerHTML=ORDER.map(k=>`<button data-go="${k}" aria-current="${k===cur}">${H[k].n}</button>`).join('');
+ $('back').classList.toggle('on',cur!=='by');
+ $('acts').innerHTML=ACT[cur].map(([a,i,l,big])=>`<button class="act${big?' big':''}" data-a="${a}" id="a-${a}"><svg><use href="#${i}"/></svg>${l}</button>`).join('');
+ const mine=DEV.filter(d=>d.h===cur),by=DEV.filter(d=>d.h==='by');
+ $('devH').textContent=cur==='by'?'Husen i byn':'Enheter i '+H[cur].n;
+ $('grid').innerHTML=(cur==='by'?ORDER.slice(1).map(k=>`<article class="dev"><header><svg class="ic"><use href="#i-home"/></svg><div><h3>${H[k].n}</h3><p class="st" id="hc-${k}"></p></div></header><p class="sub">${H[k].d}</p><button class="go" data-go="${k}">Gå till huset</button></article>`).join(''):mine.map(card).join(''))
+  +`<h2 class="sec" style="grid-column:1/-1">Gemensamt för hela byn</h2>`+by.map(card).join('');
+ $('sensH').textContent=cur==='by'?'Kåkkollen i hela byn':'Kåkkollen i '+H[cur].n;
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-k],[data-mode],[data-a],#shovel');if(!t)return;
+ if(t.dataset.go)return go(t.dataset.go);
+ if(t.id==='shovel'){if(S.snowLvl<3)log('Inget att skotta');else{log(`Takterrassen skottad, ${(S.snowLvl*.6).toFixed(0)} cm bort`);S.snowLvl=0;S.warned=false}return render()}
+ if(t.dataset.mode){S.mode=t.dataset.mode;S.lights=true;log('Granen i läge '+t.textContent.toLowerCase());return render()}
+ if(t.dataset.k){const k=t.dataset.k;S[k]=!S[k];log(LOGTXT[k][S[k]?0:1],k==='gw'&&!S[k]);
+  if(k==='music'){clearTimeout(songT);if(S.music)playSong()}
+  if((k==='fire'||k==='camp')&&S[k])pop();
+  if(k==='lights'&&S.lights){const a=A();if(a)bell(1046,a.currentTime,.5,.08)}
+  return render()}
+ if(t.dataset.a&&ACTS[t.dataset.a])ACTS[t.dataset.a]()});
 
-const say2={fire:['Julbrasan tänd. Inomhus blir det snart varmt.','Julbrasan släckt'],lights:['Julgransbelysningen tänd','Julgransbelysningen släckt'],candles:['Adventsljusstakarna tända','Adventsljusstakarna släckta'],alarm:['Tomtelarmet armerat','Tomtelarmet avstängt'],scare:['Renskrämman aktiverad','Renskrämman avstängd'],snow:['Snöfall registrerat','Snöfallet har upphört'],music:['Bjällerklang spelas i huset','Musiken stängd'],aurora:['Norrsken beställt','Norrskenet har bleknat'],grot:['Risgrynsgröt utställd på trappan','Gröten intagen. Ingen gröt ute.']};
-DEV.forEach(d=>{$('sw-'+d.k).onclick=()=>{S[d.k]=!S[d.k];log(say2[d.k][S[d.k]?0:1]);
- if(d.k==='music'){clearTimeout(songT);if(S.music)playSong()}
- if(d.k==='fire'&&S.fire)pop();
- if(d.k==='lights'&&S.lights){const a=A();if(a)bell(1046,a.currentTime,.5,.08)}
- render()}});
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;S.lights=true;log('Granen i läge '+b.textContent.toLowerCase());render()});
-$('shovel').onclick=()=>{if(S.snowLvl<3){log('Inget att skotta');return}log(`Takterrassen skottad, ${(S.snowLvl*.6).toFixed(0)} cm bort`);S.snowLvl=0;S.warned=false;render()};
-
-/* sound toggle + chips */
-const snd=document.createElement('button');snd.className='snd';snd.id='snd';snd.onclick=()=>{S.sound=!S.sound;if(!S.sound){clearTimeout(songT)}else if(S.music)playSong();render()};
-
-function daysToXmas(){const d=new Date(),y=d.getMonth()===11&&d.getDate()>24?d.getFullYear()+1:d.getFullYear();const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(y,11,24);return Math.round((b-a)/864e5)}
-
+const snd=document.createElement('button');snd.className='snd';snd.onclick=()=>{S.sound=!S.sound;if(!S.sound)clearTimeout(songT);else if(S.music)playSong();render()};
+function daysToXmas(){const d=new Date(),y=d.getMonth()===11&&d.getDate()>24?d.getFullYear()+1:d.getFullYear();return Math.round((new Date(y,11,24)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)}
+function sensRows(){
+ const sl=S.snowLvl,left=document.querySelectorAll('#h-ter .cd:not(.gone)').length,hum=Math.max(20,Math.min(95,40+sl*.35-(S.fire?14:0)-(S.inside-19)*2));
+ let r;
+ if(cur==='ter')r=[['Inomhus',S.inside.toFixed(1)+' °C',(S.inside-15)/12*100,S.inside>25?'warn':''],['Glasyrfukt i fogarna',hum.toFixed(0)+' %',hum,hum>70?'crit':hum>55?'warn':''],['Pepparkakans knaprighet',hum<45?'Knaprig':hum<65?'Lagom':'Mjuk',100-hum,hum>65?'warn':''],['Rasrisk takterrass',sl>85?'Hög':sl>60?'Förhöjd':'Låg',sl,sl>85?'crit':sl>60?'warn':''],['Godisknappar kvar',left+' av '+TOTAL,left/TOTAL*100,left<TOTAL*.8?'crit':left<TOTAL?'warn':''],['Skorstensrörelse',S.busy?'Tomte i närheten':'Ingen',S.busy?100:4,S.busy?'warn':'']];
+ else if(cur==='torn')r=[['Chokladtakets temperatur',S.choc.toFixed(1)+' °C',(S.choc-10)/25*100,S.choc>30?'crit':S.choc>26?'warn':''],['Fläktvarvtal',S.fan?'2 400 rpm':'0 rpm',S.fan?80:2,''],['Antennsignal',S.tv?'92 %':'14 %',S.tv?92:14,S.tv?'':'warn'],['Pepparkaksdoft i byn',S.fan?'Stark':'Svag',S.fan?85:20,'']];
+ else if(cur==='stn')r=[['Uppkopplade hus',S.gw?'4 av 4':'0 av 4',S.gw?100:0,S.gw?'':'crit'],['Julexpressen',S.trainBusy?'Ute på linjen':'Vid perrongen',S.trainBusy?50:100,''],['Väntande skumtomtar','3',60,''],['Skyltens effekt',S.sign?'12 W':'0 W',S.sign?60:2,'']];
+ else if(cur==='hog')r=[['Hissen står på','våning '+S.floor,S.floor/8*100,''],['Isens tjocklek','6 cm',75,''],['Vindlast på kranen',S.crane?'Måttlig':'Ingen',S.crane?45:3,''],['Stjärnan på taket','Sitter fast',100,'']];
+ else r=ORDER.slice(1).map(k=>{const d=DEV.filter(x=>x.h===k),n=d.filter(x=>S[x.k]).length;return[H[k].n,`${n} av ${d.length} enheter på`,n/d.length*100,'']}).concat([['Gateway',S.gw?'Online':'Offline',S.gw?100:0,S.gw?'':'crit']]);
+ if(!S.gw&&cur!=='stn'&&cur!=='by')r=r.map(([l])=>[l,'Ingen kontakt',0,'crit']);
+ return r}
 function render(){
- const on={fire:S.fire,lights:S.lights,candles:S.candles,snow:S.snow,aurora:S.aurora,grot:S.grot,music:S.music,scare:S.scare,alarming:S.alarming};
- for(const k in on)B.classList.toggle(k,on[k]);
- ['warm','color','disco'].forEach(m=>{B.classList.toggle('m-'+m,S.mode===m);$('mode-'+m).setAttribute('aria-pressed',S.mode===m)});
- DEV.forEach(d=>{$('sw-'+d.k).setAttribute('aria-checked',S[d.k]);$('c-'+d.k).classList.toggle('on',S[d.k]);$('st-'+d.k).textContent=S[d.k]?d.on:d.off});
- const sl=S.snowLvl,cm=(sl*.6).toFixed(0);
- $('terraceSnow').setAttribute('height',(sl*.16).toFixed(1));$('terraceSnow').setAttribute('y',(318-sl*.16).toFixed(1));
+ const on={...Object.fromEntries(DEV.map(d=>[d.k,S[d.k]])),alarming:S.alarming,melt:S.choc>30};
+ for(const k in on)B.classList.toggle('on-'+k,!!on[k]);
+ ['warm','color','disco'].forEach(m=>{B.classList.toggle('m-'+m,S.mode===m);const b=$('mode-'+m);if(b)b.setAttribute('aria-pressed',S.mode===m)});
+ DEV.forEach(d=>{const sw=$('sw-'+d.k);if(!sw)return;sw.setAttribute('aria-checked',S[d.k]);$('c-'+d.k).classList.toggle('on',S[d.k]);$('st-'+d.k).textContent=S[d.k]?d.on:d.off});
+ ORDER.slice(1).forEach(k=>{const e=$('hc-'+k);if(e){const d=DEV.filter(x=>x.h===k);e.textContent=`${d.filter(x=>S[x.k]).length} av ${d.length} enheter på`}});
+ const sl=S.snowLvl;
+ $('terraceSnow').setAttribute('height',f1(sl*.16));$('terraceSnow').setAttribute('y',f1(318-sl*.16));
  $('roofSnow').setAttribute('opacity',(sl/100*.55).toFixed(2));$('gableSnow').setAttribute('opacity',(sl/100).toFixed(2));$('treeSnow').setAttribute('opacity',(.15+sl/100*.85).toFixed(2));
- const m=$('snowM');m.firstElementChild.style.width=sl+'%';m.className='meter'+(sl>85?' crit':sl>60?' warn':'');
- $('snowTxt').textContent=`${cm} cm · ${(sl*1.8).toFixed(0)} kg/m²`;
- if(S.snow&&sl>60)$('st-snow').textContent=sl>85?'Rasvarning, skotta nu':'Snövarning, skotta snart';
- const left=document.querySelectorAll('.cd:not(.gone)').length,hum=Math.max(20,Math.min(95,40+sl*.35-(S.fire?14:0)-(S.inside-19)*2));
- const crisp=hum<45?'Knaprig':hum<65?'Lagom':'Mjuk';
- const rows=[['Inomhus',S.inside.toFixed(1)+' °C',(S.inside-15)/12*100,S.inside>25?'warn':''],['Glasyrfukt i fogarna',hum.toFixed(0)+' %',hum,hum>70?'crit':hum>55?'warn':''],['Pepparkakans knaprighet',crisp,100-hum,hum>65?'warn':''],['Rasrisk takterrass',sl>85?'Hög':sl>60?'Förhöjd':'Låg',sl,sl>85?'crit':sl>60?'warn':''],['Godisknappar kvar',left+' av '+TOTAL,left/TOTAL*100,left<TOTAL*.8?'crit':left<TOTAL?'warn':''],['Skorstensrörelse',S.busy?'Tomte i närheten':'Ingen',S.busy?100:4,S.busy?'warn':'']];
- const sens=$('sens');sens.innerHTML=rows.map(([l,v,p,c])=>`<div class="srow"><span>${l}</span><b>${v}</b><div class="meter ${c}"><i style="width:${Math.max(3,Math.min(100,p)).toFixed(0)}%"></i></div></div>`).join('');
+ const m=$('snowM');if(m){m.firstElementChild.style.width=sl+'%';m.className='meter'+(sl>85?' crit':sl>60?' warn':'');$('snowTxt').textContent=`${(sl*.6).toFixed(0)} cm · ${(sl*1.8).toFixed(0)} kg/m²`;if(S.snow&&sl>60)$('st-snow').textContent=sl>85?'Rasvarning, skotta nu':'Snövarning, skotta snart'}
+ if(S.choc>30&&$('st-camp')&&S.camp)$('st-camp').textContent='Chokladtaket smälter!';
+ $('sens').innerHTML=sensRows().map(([l,v,p,c])=>`<div class="srow"><span>${l}</span><b>${v}</b><div class="meter ${c}"><i style="width:${Math.max(3,Math.min(100,p)).toFixed(0)}%"></i></div></div>`).join('');
  const dx=daysToXmas();
- $('chips').innerHTML=`<span class="chip"><b>${dx===0?'Julafton!':dx+' dagar'}</b>${dx===0?'':' till julafton'}</span><span class="chip">Ute <b>−4 °C</b></span><span class="chip">Inne <b>${S.inside.toFixed(1)} °C</b></span><span class="chip ${S.alarming?'alert':''}">Larm <b>${S.alarming?'LÖST':S.alarm?'Armerat':'Av'}</b></span>`;
+ $('chips').innerHTML=`<span class="chip"><b>${dx===0?'Julafton!':dx+' dagar'}</b>${dx===0?'':' till julafton'}</span><span class="chip">Ute <b>−4 °C</b></span><span class="chip">Gateway <b>${S.gw?'Online':'Offline'}</b></span><span class="chip ${S.alarming?'alert':''}">Larm <b>${S.alarming?'LÖST':S.alarm?'Armerat':'Av'}</b></span>`;
  snd.textContent=S.sound?'Ljud på':'Ljud av';$('chips').append(snd);
- $('visit').disabled=S.busy;$('deerBtn').disabled=S.deerBusy;
+ const dis={visit:S.busy,tour:S.busy,deer:S.deerBusy,train:S.trainBusy};for(const a in dis){const b=$('a-'+a);if(b)b.disabled=dis[a]}
 }
 
-/* ticks: snow, temperature */
+/* ticks */
+function hands(){const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)/12*Math.PI*2,mn=d.getMinutes()/60*Math.PI*2;$('hh').setAttribute('x2',f1(330+22*Math.sin(hr)));$('hh').setAttribute('y2',f1(240-22*Math.cos(hr)));$('mh').setAttribute('x2',f1(330+34*Math.sin(mn)));$('mh').setAttribute('y2',f1(240-34*Math.cos(mn)))}
 setInterval(()=>{let ch=false;
- if(S.snow&&S.snowLvl<100){S.snowLvl=Math.min(100,S.snowLvl+.8);ch=true;if(S.snowLvl>85&&!S.warned){S.warned=true;log('Rasvarning: takterrassen bär över 150 kg/m². Skotta!',1);alarm('Snövarning! Takterrassen riskerar att rasa.')}}
+ if(S.snow&&S.snowLvl<100){S.snowLvl=Math.min(100,S.snowLvl+.6);ch=true;if(S.snowLvl>85&&!S.warned){S.warned=true;log('Rasvarning: Terrassvillans takterrass bär över 150 kg/m². Skotta!',1);alarm('Snövarning! Takterrassen på Terrassvillan riskerar att rasa.')}}
  const tgt=S.fire?24.5:19.5;if(Math.abs(S.inside-tgt)>.05){S.inside+=(tgt-S.inside)*.08;ch=true}
- if(ch)render()},1000);
-
-/* santa visit */
-const sl=$('sleigh'),sa=$('santa');
-$('visit').onclick=async()=>{if(S.busy)return;S.busy=true;render();
- log('Tomtesläden har lämnat Nordpolen. Beräknad ankomst om 10 sekunder.');
- const a=A();if(a)for(let i=0;i<8;i++)bell(1568+(i%2)*200,a.currentTime+i*.12,.25,.05);
- await move(sl,[-260,70],[200,150],3200,{arc:30,bob:1,lin:1});
- if(S.scare){say('Ho ho NEJ!',140,60);log('Renskrämman skrämde renarna. Landningen avbröts.',1);
-  await move(sl,[200,150],[-300,20],2200,{fl:1,arc:40,bob:1});place(sl,-400,0);
-  S.busy=false;render();return}
- await move(sl,[200,150],[330,312],1800,{bob:1});
- say('Ho ho ho!',340,240);
- await sleep(700);
- const P=[[372,310],[520,310],[575,252],[612,196],[638,157]];
- place(sa,P[0][0],P[0][1]);$('seat').style.display='none';
- for(let i=1;i<P.length;i++)await move(sa,P[i-1],P[i],i===1?1300:700,{lin:1,bob:1});
- await move(sa,[638,157],[638,215],900);
- log('Rörelse i skorstenen');
- alarm('Tomtelarm! Rörelse i korkskorstenen. Troligen tomten.');
- render();await sleep(1500);
- if(S.fire){say('AJ! Varmt!',600,110,2200);pop();pop();
-  await move(sa,[638,215],[638,120],350,{lin:1});await move(sa,[638,120],[638,157],500);
-  log('Tomten brände sig på julbrasan. Inga paket levererade. Släck brasan och försök igen.',1);
- }else{
-  B.classList.add('gifts');
-  if(S.grot){S.grot=false;log('Tomten åt upp gröten och lämnade 3 paket under granen')}
-  else{eatCandy();log('Ingen gröt! Tomten tog en godisknapp från taket i stället.',1)}
-  render();await sleep(600);
-  await move(sa,[638,215],[638,157],900);
+ const ct=16+(S.camp?18:0)-(S.fan?7:0);if(Math.abs(S.choc-ct)>.05){S.choc+=(ct-S.choc)*.07;ch=true}
+ if(S.choc>30&&!S.melted){S.melted=true;log('Chokladtornet: chokladtaket smälter! Släck lägerelden eller starta fläkten.',1);alarm('Smältvarning! Chokladtaket på Chokladtornet droppar.')}
+ if(S.choc<27)S.melted=false;
+ hands();if(ch)render()},1000);
+let fanA=0,lastCk=-1;
+function loop(t){
+ if(!reduce){
+  if(S.fan){fanA=(fanA+14)%360;$('fanB').setAttribute('transform',`rotate(${fanA} 192 444)`)}
+  if(S.crane){const tx=455+50*Math.sin(t/1700),ly=110+90*(.5+.5*Math.sin(t/1200));$('trolley').setAttribute('transform',`translate(${f1(tx)} 0)`);$('cable').setAttribute('x1',f1(tx));$('cable').setAttribute('x2',f1(tx));$('cable').setAttribute('y2',f1(ly-9));$('load').setAttribute('transform',`translate(${f1(tx)} ${f1(ly)})`)}
+  if(S.lift){const y=152+136*(.5+.5*Math.sin(t/2400));$('lift').setAttribute('y',f1(y));S.floor=1+Math.round((288-y)/136*7)}
+  if(S.rink){const a=t/1500,x=545+92*Math.cos(a),y=496+12*Math.sin(a);$('skater').setAttribute('transform',`translate(${f1(x)} ${f1(y)}) scale(${Math.sin(a)>0?-1:1} 1)`)}
  }
- for(let i=P.length-1;i>0;i--)await move(sa,P[i],P[i-1],i===1?1300:700,{lin:1,bob:1,fl:1});
- place(sa,-200,0);$('seat').style.display='';
- say('God jul!',350,240);
- await move(sl,[330,312],[1250,-40],3400,{arc:60,bob:1});
- place(sl,-400,0);S.busy=false;log('Tomtesläden har lämnat huset');render();
+ const k=Math.floor(t/230)%12;if(k!==lastCk){lastCk=k;CK.forEach((c,i)=>c.setAttribute('fill',S.clock&&((k-i+12)%12)<3?'#efffb0':'#9bd43f'))}
+ requestAnimationFrame(loop)}
+
+/* actions */
+const sl=$('sleigh'),sa=$('santa'),ren=$('ren'),train=$('train');
+const ACTS={
+ visit:async()=>{if(S.busy)return;if(cur!=='ter')go('ter');S.busy=true;render();
+  log('Tomtesläden har lämnat Nordpolen. Ankomst till Terrassvillan om 10 sekunder.');jingle();
+  await move(sl,[-260,70],[200,150],3200,{arc:30,bob:1,lin:1});
+  if(S.scare){sayAt('ter','Ho ho NEJ!',140,60);log('Renskrämman skrämde renarna. Landningen avbröts.',1);await move(sl,[200,150],[-300,20],2200,{fl:1,arc:40,bob:1});place(sl,-2000,0);S.busy=false;render();return}
+  await move(sl,[200,150],[330,312],1800,{bob:1});sayAt('ter','Ho ho ho!',340,240);await sleep(700);
+  const P=[[372,310],[520,310],[575,252],[612,196],[638,157]];
+  place(sa,P[0][0],P[0][1]);$('seat').style.display='none';
+  for(let i=1;i<P.length;i++)await move(sa,P[i-1],P[i],i===1?1300:700,{lin:1,bob:1});
+  await move(sa,[638,157],[638,215],900);log('Rörelse i skorstenen på Terrassvillan');
+  alarm('Tomtelarm! Rörelse i korkskorstenen. Troligen tomten.');render();await sleep(1500);
+  if(S.fire){sayAt('ter','AJ! Varmt!',600,110,2200);pop();pop();await move(sa,[638,215],[638,120],350,{lin:1});await move(sa,[638,120],[638,157],500);log('Tomten brände sig på julbrasan. Inga paket levererade. Släck brasan och försök igen.',1)}
+  else{B.classList.add('on-gifts');if(S.grot){S.grot=false;log('Tomten åt upp gröten och lämnade 3 paket under granen')}else{eatCandy();log('Ingen gröt! Tomten tog en godisknapp från taket i stället.',1)}render();await sleep(600);await move(sa,[638,215],[638,157],900)}
+  for(let i=P.length-1;i>0;i--)await move(sa,P[i],P[i-1],i===1?1300:700,{lin:1,bob:1,fl:1});
+  place(sa,-200,0);$('seat').style.display='';sayAt('ter','God jul!',350,240);
+  await move(sl,[330,312],[1250,-40],3400,{arc:60,bob:1});place(sl,-2000,0);S.busy=false;log('Tomtesläden har lämnat byn');render()},
+ tour:async()=>{if(S.busy)return;S.busy=true;render();log('Tomten gör en runda över hela byn');jingle();
+  await move(sl,[-1500,-160],[1900,-260],8000,{arc:140,bob:1,lin:1});place(sl,-2000,0);S.busy=false;log('Tomterundan klar. Alla hus är inspekterade.');render()},
+ allOn:()=>{['lights','candles','path','sign','plat','clock','garland','aurora'].forEach(k=>S[k]=true);log('Allt ljus i byn tänt');render()},
+ allOff:()=>{['lights','candles','path','sign','plat','clock','garland','fire','camp'].forEach(k=>S[k]=false);log('Allt ljus i byn släckt. God natt!');render()},
+ nibble:()=>{if(cur!=='ter')go('ter');if(!eatCandy()){log('Inga godisknappar kvar att smaska på');return}log('Smaskdetektor: en godisknapp försvann från Terrassvillan. Misstänkt kollega i närheten.',1);alarm('Smaskdetektor! Någon äter på Terrassvillan.')},
+ refill:()=>{document.querySelectorAll('#h-ter .cd.gone').forEach(e=>e.classList.remove('gone'));log('Alla godisknappar påfyllda');render()},
+ deer:async()=>{if(S.deerBusy)return;if(cur!=='ter')go('ter');S.deerBusy=true;render();log('En ren rör sig i trädgården vid Terrassvillan');
+  if(S.scare){await move(ren,[1120,470],[930,470],1800,{fl:1,lin:1,bob:1});sayAt('ter','Iiih!',900,420);await move(ren,[930,470],[1300,450],900,{lin:1,arc:30});log('Renskrämman jagade bort renen')}
+  else{await move(ren,[1120,470],[880,478],2400,{fl:1,lin:1,bob:1});await move(ren,[880,478],[640,486],2200,{fl:1,lin:1,bob:1});sayAt('ter','Mums!',600,430);eatCandy();log('En ren slickade på fasaden och åt en godisknapp. Tips: slå på renskrämman.',1);await sleep(1200);await move(ren,[640,486],[1250,470],3000,{lin:1,bob:1})}
+  place(ren,2300,470);S.deerBusy=false;render()},
+ bell:()=>{const a=A();if(a){bell(784,a.currentTime,1.2,.2);bell(622,a.currentTime+.45,1.4,.2)}sayAt('torn','Vem där?',336,400);log('Det ringde på dörren till Chokladtornet. Skumtomten öppnade.')},
+ train:async()=>{if(S.trainBusy)return;if(!S.gw){sayAt('stn','Signalfel!',420,440);log('Julexpressen står still: signalfel. Slå på gatewayen på stationen.',1);return}
+  S.trainBusy=true;render();horn();log('Julexpressen avgår från Sensative-stationen');
+  await tween(5200,k=>train.setAttribute('transform',`translate(${f1(120+3100*k*k)} 548)`));
+  await tween(5200,k=>train.setAttribute('transform',`translate(${f1(-1300+1420*(1-((1-k)**2)))} 548)`));
+  horn();S.trainBusy=false;log('Julexpressen tillbaka vid perrongen. Alla skumtomtar ombord.');render()},
+ top:async()=>{S.lift=true;render();log('Hissen i Höghuset åker till översta våningen');await sleep(1500);sayAt('hog','Vilken utsikt!',300,70);await sleep(1300);go('by')}
 };
 
-/* nibble, deer, refill */
-$('nibble').onclick=()=>{if(!eatCandy()){log('Inga godisknappar kvar att smaska på');return}log('Smaskdetektor: en godisknapp försvann. Misstänkt kollega i närheten.',1);alarm('Smaskdetektor! Någon äter på huset.')};
-$('refill').onclick=()=>{document.querySelectorAll('.cd.gone').forEach(e=>e.classList.remove('gone'));log('Alla godisknappar påfyllda');render()};
-const ren=$('ren');
-$('deerBtn').onclick=async()=>{if(S.deerBusy)return;S.deerBusy=true;render();log('En ren rör sig i trädgården');
- if(S.scare){await move(ren,[1120,470],[930,470],1800,{fl:1,lin:1,bob:1});say('Iiih!',900,420);
-  await move(ren,[930,470],[1150,450],900,{lin:1,arc:30});log('Renskrämman jagade bort renen');}
- else{await move(ren,[1120,470],[880,478],2400,{fl:1,lin:1,bob:1});await move(ren,[880,478],[640,486],2200,{fl:1,lin:1,bob:1});
-  say('Mums!',600,430);eatCandy();log('En ren slickade på fasaden och åt en godisknapp. Tips: slå på renskrämman.',1);
-  await sleep(1200);await move(ren,[640,486],[1150,470],3000,{lin:1,bob:1});}
- place(ren,1150,470);S.deerBusy=false;render()};
-
-renderLog();render();
+/* start */
+const start=ORDER.find(k=>H[k].s===location.hash.slice(1))||'by';cur=start;
+{const w=svg.clientWidth,hh=svg.clientHeight;if(w&&hh)aspect=w/hh}
+setVB(clampVB(fit(FOCUS[cur])));
+buildPage();renderLog();hands();render();requestAnimationFrame(loop);
 }
 </script>
 </body>
